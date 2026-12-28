@@ -684,7 +684,7 @@ header h1{font-size:24px;line-height:1.1;font-weight:700}
 #adr{margin-top:3px;font-size:14px;opacity:.92}
 .rech{position:relative;margin-top:12px;display:flex;gap:8px}
 .rech input{flex:1;height:42px;border:0;border-radius:4px;padding:0 12px;background:#fff;color:var(--ink)}
-.rech select{height:42px;border:0;border-radius:4px;background:#fff;color:var(--ink);padding:0 8px}
+.rech #ray{flex:0 0 92px;width:92px;text-align:center;font-weight:600;cursor:ns-resize}.rech #ray:focus{cursor:text}.rech #ray[aria-invalid=true]{box-shadow:inset 0 0 0 3px #e0301e}#rayM{margin-top:6px;font-size:13px}#rayM[hidden]{display:none}
 #sug{position:absolute;top:46px;left:0;right:0;background:#fff;color:var(--ink);box-shadow:0 8px 24px #0004;z-index:20;border-radius:4px;overflow:hidden}
 #sug button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:10px 12px;border-bottom:1px solid var(--line)}
 #sug button:hover,#sug button:focus{background:var(--soft)}
@@ -737,6 +737,7 @@ svg text{font:13px "Instrument Sans",sans-serif;fill:var(--ink)}
 .seg{display:flex;background:#fff;border-radius:4px;box-shadow:0 1px 6px #0004;overflow:hidden}
 .seg button{border:0;background:#fff;padding:0 13px;height:40px;font-weight:600;font-size:14px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .seg button.on{background:var(--ink);color:#fff}
+#att{position:absolute;z-index:1000;top:12px;left:50%;transform:translateX(-50%);background:#fff;border-radius:4px;box-shadow:0 1px 6px #0004;padding:6px 12px;font-size:13px;font-weight:600;pointer-events:none}#att[hidden]{display:none}
 #isoZ{position:relative}#isoM{position:absolute;left:0;bottom:46px;width:290px;max-height:min(420px,calc(100vh - 110px));overflow:auto;background:#fff;border-radius:4px;box-shadow:0 1px 6px #0004;padding:8px 12px 12px;line-height:1.3}#isoM[hidden]{display:none}#isoM label{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:14px}#isoM input{width:17px;height:17px;accent-color:var(--ink);flex:none}#isoM .leg{margin-bottom:4px}
 .seg label{display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14px;font-weight:600}.seg input{width:90px}
 .leaflet-container{font:13px "Instrument Sans",sans-serif}.leaflet-popup-content{font-size:14px;line-height:1.4;max-height:300px;overflow:auto}
@@ -746,9 +747,9 @@ svg text{font:13px "Instrument Sans",sans-serif;fill:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(max-width:1000px){body{grid-template-columns:minmax(0,1fr) 400px}}
 @media(max-width:760px){body{display:block;overflow:auto;height:auto}#carte{height:56vh}aside{height:auto;border:0}#pan{overflow:visible}.outils{bottom:22px}#isoZ{position:static}#isoM{bottom:100%;margin-bottom:6px;max-height:calc(56vh - 190px)}.bar{grid-template-columns:120px minmax(0,1fr) 72px}}
-@media print{@page{size:A4;margin:14mm}body{display:block;overflow:visible;height:auto}#carte,.pr #carte{height:110mm;width:100%}aside,.outils,.leaflet-control-zoom{display:none!important}.imp{display:block}.imp section{break-inside:auto;margin-top:8mm}.imp h2{border-bottom:2px solid var(--ink)}.imp .couches,.imp .act{display:none}.imp h2,.imp h3{break-after:avoid}.imp svg{max-height:85mm}.imp h1{margin-top:5mm}.bar{break-inside:avoid}.imp h3,.al,.kv,svg{break-inside:avoid}html{height:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{@page{size:A4;margin:14mm}body{display:block;overflow:visible;height:auto}#carte,.pr #carte{height:110mm;width:100%}aside,.outils,#att,.leaflet-control-zoom{display:none!important}.imp{display:block}.imp section{break-inside:auto;margin-top:8mm}.imp h2{border-bottom:2px solid var(--ink)}.imp .couches,.imp .act{display:none}.imp h2,.imp h3{break-after:avoid}.imp svg{max-height:85mm}.imp h1{margin-top:5mm}.bar{break-inside:avoid}.imp h3,.al,.kv,svg{break-inside:avoid}html{height:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<main id="carte"><div id="map"></div><div id="bloc" hidden></div>
+<main id="carte"><div id="map"></div><div id="bloc" hidden></div><div id="att" role="status" hidden>Chargement des couches…</div>
 <div class="outils">
 <div class="seg" role="group" aria-label="Action du clic"><button data-m="site" aria-pressed="true">Choisir le site</button><button data-m="plus" aria-pressed="false">Ajouter une parcelle</button><button data-m="info" aria-pressed="false">Interroger</button></div>
 <div id="isoZ"><div class="seg"><button id="isoB" aria-expanded="false" aria-controls="isoM">Isochrones</button></div><div id="isoM" hidden></div></div>
@@ -757,7 +758,7 @@ svg text{font:13px "Instrument Sans",sans-serif;fill:var(--ink)}
 </div></main>
 <aside>
 <header><h1>Atlas de site</h1><p id="adr">Recherche du site…</p>
-<div class="rech"><input id="q" type="search" placeholder="Adresse à Nantes et alentours" aria-label="Rechercher une adresse" autocomplete="off"><select id="ray" aria-label="Rayon d’étude"><option value="200">200 m</option><option value="300">300 m</option><option value="500" selected>500 m</option><option value="1000">1 km</option></select><div id="sug"></div></div></header>
+<div class="rech"><input id="q" type="search" placeholder="Adresse à Nantes et alentours" aria-label="Rechercher une adresse" autocomplete="off"><input id="ray" type="text" role="spinbutton" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Rayon d’étude" aria-valuemin="10" aria-valuemax="5000" title="Rayon d’étude, de 10 m à 5 km. Écrire 350, 350 m ou 1,2 km. Molette ou flèches pour ajuster, Maj pour avancer mètre par mètre, Page haut et Page bas pour les grands pas."><div id="sug"></div></div><p id="rayM" role="status" hidden></p></header>
 <nav role="tablist" id="nav"></nav><div id="pan" role="tabpanel" aria-live="polite"></div></aside>
 <div id="bulle" role="tooltip" hidden></div><div class="imp" id="imp"></div>
 <script>/* @preserve
@@ -806,6 +807,10 @@ const centre=g=>{const r=polysOf(g)[0][0],n=r.length-1;return [sum(r.slice(0,n),
 /* Services */
 const wfs=(type,geom,p,m,{count=1000,props='',op='DWITHIN'}={})=>{const P=`SRID=4326;POINT(${p[0]} ${p[1]})`;
   return get(`${IGN}wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&OUTPUTFORMAT=application/json&SRSNAME=EPSG:4326&COUNT=${count}&TYPENAMES=${type}${props?'&PROPERTYNAME='+props:''}&CQL_FILTER=`+enc(op==='DWITHIN'?`DWITHIN(${geom},${P},${m},meters)`:`INTERSECTS(${geom},${P})`))};
+/* Tous les objets, page par page. Au-delà du plafond, on le dit au lieu de compter à moitié. */
+async function wfsTout(type,p,m,nom,props,max=20000){const u=i=>`${IGN}wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&OUTPUTFORMAT=application/json&SRSNAME=EPSG:4326&COUNT=5000&STARTINDEX=${i}&SORTBY=cleabs&TYPENAMES=${type}&PROPERTYNAME=${props}&CQL_FILTER=`+enc(`DWITHIN(geometrie,SRID=4326;POINT(${p[0]} ${p[1]}),${m},meters)`);
+  const j=await get(u(0)),n=+j.numberMatched||j.features.length;if(n>max)throw new Error(`trop de ${nom} dans ce rayon (${n.toLocaleString('fr-FR')} pour ${max.toLocaleString('fr-FR')} au plus)`);
+  const r=await Promise.all(Array.from({length:Math.max(0,Math.ceil(n/5000)-1)},(_,i)=>get(u((i+1)*5000))));return {...j,features:[j,...r].flatMap(x=>x.features)}}
 const gfiUrl=(base,layers,p,d,fmt,extra='')=>`${base}?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=${layers}&QUERY_LAYERS=${layers}&STYLES=&CRS=EPSG:4326&BBOX=${p[1]-d*.68},${p[0]-d},${p[1]+d*.68},${p[0]+d}&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=${enc(fmt)}&FEATURE_COUNT=300${extra}`;
 function parseTxt(t){const out={};let l,f;for(const line of t.split('\n')){let m;
   if(m=line.match(/^Layer '(.+)'/)){l=out[m[1]]=out[m[1]]||[]}
@@ -838,7 +843,7 @@ async function urbanisme(site){
   const eps={doc:'document',zone:'zone-urba',psurf:'prescription-surf',plin:'prescription-lin',ppct:'prescription-pct',isurf:'info-surf',ilin:'info-lin',sup:'assiette-sup-s',supl:'assiette-sup-l'};
   const vals=await Promise.all(Object.values(eps).map(e=>safe(q(e))));return Object.fromEntries(Object.keys(eps).map((k,i)=>[k,vals[i]]))}
 async function bati(p,R){
-  const [b,dpe,ch]=await Promise.all([safe(wfs('BDTOPO_V3:batiment','geometrie',p,R,{count:4000})),
+  const [b,dpe,ch]=await Promise.all([safe(wfsTout('BDTOPO_V3:batiment',p,R,'bâtiments','cleabs,geometrie,hauteur,usage_1,nombre_d_etages')),
     ...['etiquette_dpe','type_energie_principale_chauffage'].map(f=>safe(get(`https://data.ademe.fr/data-fair/api/v1/datasets/dpe03existant/values_agg?field=${f}&geo_distance=${p[0]}:${p[1]}:${R}&size=0&agg_size=12`)))]);
   let bat=b;
   if(ok(b)){const F=b.features.map(f=>({f,h:f.properties.hauteur,u:f.properties.usage_1||'Indifférencié',a:areaOf(f.geometry),c:centre(f.geometry)}));
@@ -886,7 +891,7 @@ async function biodiversite(p,R){
     safe(ods(NM,'ilot-fraicheur-nantes-metropole',{limit:100,where:near('geo_point_2d',p,1500)})),
     safe(ods(PDL,'234400034_srce-corridors-cours-deau-assurant-des-connexions-entre-des-reservoirs',{limit:60,where:near('geo_shape',p,3000)})),
     safe(ods(PDL,'200055127_zones_humides_sageel_20220',{limit:100,where:near('geo_shape',p,1500)})),
-    safe(wfs('BDTOPO_V3:surface_hydrographique','geometrie',p,2000,{count:400})),safe(wfs('BDTOPO_V3:zone_de_vegetation','geometrie',p,R,{count:1500})),
+    safe(wfs('BDTOPO_V3:surface_hydrographique','geometrie',p,2000,{count:400})),safe(wfsTout('BDTOPO_V3:zone_de_vegetation',p,R,'zones de végétation','cleabs,geometrie')),
     safe(get(`https://api.gbif.org/v1/occurrence/search?geoDistance=${p[1]},${p[0]},1km&limit=0&year=2010,2030&facet=speciesKey&facet=classKey&facet=iucnRedListCategory&facetLimit=3000`))]);
   const out={zones:zones.filter(ok).flat().sort((a,b)=>a.d-b.d),zonesErr:zones.filter(z=>!ok(z)).length,tnF,tnR,frais:ok(frais)?frais.results.map(x=>({nom:x.nom_ifu,type:x.type_ifu,d:dist(p,[x.geo_point_2d.lon,x.geo_point_2d.lat])})).sort((a,b)=>a.d-b.d):frais};
   out.lum=ok(lum)?{n:sum(lum.results,x=>x.n),w:sum(lum.results,x=>x.w),types:lum.results.map(x=>[x.type_lampe||'n. c.',x.n]).sort((a,b)=>b[1]-a[1])}:lum;
@@ -943,7 +948,7 @@ const refCom={};
 async function population(p,R,insee){
   const T='INSEE.FILOSOFI.INDICATORS:carreaux_200m';
   const ref=refCom[insee]||=safe(get(`${IGN}wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&OUTPUTFORMAT=application/json&COUNT=5000&TYPENAMES=${T}&PROPERTYNAME=${KF}&CQL_FILTER=`+enc(`depcom='${insee}'`)).then(j=>profil(j.features.map(f=>f.properties))));
-  const [c,r]=await Promise.all([safe(wfs(T,'geom',p,Math.max(R,1200),{count:600})),ref]);
+  const [c,r]=await Promise.all([safe(wfs(T,'geom',p,Math.max(R,1200),{count:5000})),ref]);
   if(!ok(r))delete refCom[insee];
   if(!ok(c))return {err:c.err,ref:r};
   const dans=c.features.filter(f=>dist(p,centre(f.geometry))<=R||inGeom(p,f.geometry));
@@ -969,11 +974,11 @@ const ICT=[[/Supermarché|Alimentation générale/,'grocery'],[/Supérette/,'con
 const icone=(t,f)=>{const k=ICT.find(x=>x[0].test(t||''))?.[1]||ICD[f]||'shop';return `<span class="ic" style="background:${FAM[f]?.[1]||'#555'}" aria-hidden="true"><svg viewBox="0 0 ${ICO[k][0]} ${ICO[k][0]}">${ICO[k].slice(1).map(d=>`<path fill-rule="evenodd" d="${d}"/>`).join('')}</svg></span>`};
 async function services(p,R){
   const a=`(around:${R},${p[1]},${p[0]})`,re='pharmacy|doctors|dentist|clinic|hospital|restaurant|fast_food|cafe|bar|pub|ice_cream|marketplace|post_office|bank|bureau_de_change|driving_school|coworking_space|veterinary|fuel|car_wash|car_sharing|charging_station';
-  const q=`[out:json][timeout:30];(nwr${a}[shop];nwr${a}[amenity~"^(${re})$"];nwr${a}[healthcare];nwr${a}[office~"^(estate_agent|insurance|employment_agency|coworking)$"];);out center tags 4000;`;
+  const q=`[out:json][timeout:30];(nwr${a}[shop];nwr${a}[amenity~"^(${re})$"];nwr${a}[healthcare];nwr${a}[office~"^(estate_agent|insurance|employment_agency|coworking)$"];);out center tags 30000;`;
   const osm=async()=>{let e;for(const h of ['https://overpass-api.de','https://overpass.private.coffee'])try{const j=await get(h+'/api/interpreter?data='+enc(q),'json',1,40000);if(j.remark)throw new Error('réponse incomplète');return j}catch(x){e=x}throw e};
-  const sirene=async()=>{const L=await get(`${NMC}/244400404_base-sirene-entreprises-nantes-metropole/exports/json?limit=6000&select=${enc('activiteprincipaleetablissement as naf,enseigne1etablissement as e1,denominationusuelleetablissement as e2,denominationunitelegale as e3,geolocetablissement as g')}&where=`+enc(near('geolocetablissement',p,R)+' and etatadministratifetablissement="Actif"'),'json',2,60000);
+  const sirene=async()=>{const L=await get(`${NMC}/244400404_base-sirene-entreprises-nantes-metropole/exports/json?limit=-1&select=${enc('activiteprincipaleetablissement as naf,enseigne1etablissement as e1,denominationusuelleetablissement as e2,denominationunitelegale as e3,geolocetablissement as g')}&where=`+enc(near('geolocetablissement',p,R)+' and etatadministratifetablissement="Actif"'),'json',2,60000);
     return L.flatMap(x=>{const n=NAF.find(n=>n[0].test(x.naf||''));if(!n||!n[1]||!x.g)return [];const c=[x.g.lon,x.g.lat];return [{f:n[1],k:n[2],nom:x.e1||x.e2||x.e3||'',p:c,d:dist(p,c)}]})};
-  const [o,eq]=await Promise.all([safe(osm()),safe(get(`${NMC}/244400404_equipements-publics-nantes-metropole/exports/json?limit=2000&select=nom,theme,categorie,geo_point_2d&where=`+enc(near('geo_shape',p,R)+' and not (theme in ("Déplacement","Culte"))')))]);
+  const [o,eq]=await Promise.all([safe(osm()),safe(get(`${NMC}/244400404_equipements-publics-nantes-metropole/exports/json?limit=-1&select=nom,theme,categorie,geo_point_2d&where=`+enc(near('geo_shape',p,R)+' and not (theme in ("Déplacement","Culte"))')))]);
   const out={mob:[]};let L;
   if(ok(o)){L=[];out.par='OpenStreetMap';const vus=new Set;for(const e of o.elements){const t=e.tags||{},c=[e.lon??e.center?.lon,e.lat??e.center?.lat];if(c[0]==null||/^(vacant|no)$/.test(t.shop))continue;const d=dist(p,c),nom=t.name||t.operator||'';
       if(t.amenity==='car_sharing'||t.amenity==='charging_station'){out.mob.push({k:t.amenity==='car_sharing'?'Autopartage':'Borne de recharge',nom,p:c,d});continue}
@@ -996,8 +1001,8 @@ async function transports(p,R){
   const RL=Math.max(R,1000),pt=x=>x&&[x.lon,x.lat];
   const [cy,ap,ab,pk,pr,ga]=await Promise.all([
     safe(nmGeo('244400404_amenagements-cyclables-nantes-metropole','geo_shape',p,RL)),
-    safe(get(`${NMC}/244400404_appuis-velos-nantes-metropole/exports/json?limit=4000&select=cyc_type,cyc_nb_place,cyc_couvert,geo_point_2d&where=`+enc(near('geo_point_2d',p,RL)))),
-    safe(get(`${NMC}/244400404_abris-velos-nantes-metropole/exports/json?limit=500&select=nom,adresse,capacite,conditions,modele,geo_point_2d&where=`+enc(near('geo_point_2d',p,RL)))),
+    safe(get(`${NMC}/244400404_appuis-velos-nantes-metropole/exports/json?limit=-1&select=cyc_type,cyc_nb_place,cyc_couvert,geo_point_2d&where=`+enc(near('geo_point_2d',p,RL)))),
+    safe(get(`${NMC}/244400404_abris-velos-nantes-metropole/exports/json?limit=-1&select=nom,adresse,capacite,conditions,modele,geo_point_2d&where=`+enc(near('geo_point_2d',p,RL)))),
     safe(get(`${NMC}/244400404_parkings-publics-nantes/exports/json`)),safe(get(`${NMC}/244400404_parcs-relais-nantes-metropole/exports/json`)),
     safe(wfs('BDTOPO_V3:equipement_de_transport','geometrie',p,6000,{count:200}))]);
   const o={RL};const tri=L=>L.map(x=>({...x,d:dist(p,x.p)})).sort((a,b)=>a.d-b.d);
@@ -1019,7 +1024,7 @@ async function transports(p,R){
 
 /* ================= Nantes Métropole, Géoportail, France Chaleur Urbaine ================= */
 const NMC='https://data.nantesmetropole.fr/api/explore/v2.1/catalog/datasets';
-const nmGeo=(id,champ,p,m,limit=4000)=>get(`${NMC}/${id}/exports/geojson?limit=${limit}&where=`+enc(near(champ,p,m)),'json',2,60000);
+const nmGeo=(id,champ,p,m,limit=-1)=>get(`${NMC}/${id}/exports/geojson?limit=${limit}&where=`+enc(near(champ,p,m)),'json',2,60000);
 /* Lambert 93 vers longitude, latitude */
 function l93(x,y){const e=.0818191910428158,n=.725607765053267,C=11754255.426096,xs=700000,ys=12655612.049876,R=Math.hypot(x-xs,y-ys),g=Math.atan((x-xs)/(ys-y)),L=-Math.log(R/C)/n;let f=2*Math.atan(Math.exp(L))-Math.PI/2;
   for(let i=0;i<7;i++)f=2*Math.atan(Math.pow((1+e*Math.sin(f))/(1-e*Math.sin(f)),e/2)*Math.exp(L))-Math.PI/2;return [+((g/n)*180/Math.PI+3).toFixed(6),+(f*180/Math.PI).toFixed(6)]}
@@ -1138,12 +1143,13 @@ async function acces(p,temps,tempsTC=TEMPS_TC){const eq=safe(equipTous()),o={tem
 /* ---------- Interface ---------- */
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nb=(x,d=0)=>(+x||0).toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:0});
+const fR=r=>r<1000?r+' m':(r/1000).toLocaleString('fr-FR',{maximumFractionDigits:3})+' km';
 const m=d=>d==null?'–':d<1?'sur le site':d<995?nb(Math.round(d/5)*5||5)+' m':nb(d/1000,1)+' km';
 const url=u=>/^https?:\/\//.test(u||'')?E(u):/^www\./.test(u||'')?'https://'+E(u):'';
 const lien=(u,t)=>url(u)?`<a href="${url(u)}" target="_blank" rel="noopener">${E(t)}</a>`:E(t);
 const kv=(k,v)=>`<div class="kv"><dt>${k}</dt><dd>${v}</dd></div>`,src=t=>`<p class="src">Source : ${t}</p>`;
 const al=(n,t,d='')=>`<div class="al ${n}"><i>${{f:'Fort',m:'À étudier',b:'Favorable',n:'Info'}[n]}</i><div>${t}${d?`<small>${d}</small>`:''}</div></div>`;
-const errB=(q,e)=>`<div class="err">${q} : source indisponible (${E(e?.err||'pas de réponse')}). Ne pas conclure à une absence.</div>`;
+const errB=(q,e)=>/^trop de/.test(e?.err)?`<div class="err">${q} : ${E(e.err)}. Réduire le rayon d’étude pour l’obtenir.</div>`:`<div class="err">${q} : source indisponible (${E(e?.err||'pas de réponse')}). Ne pas conclure à une absence.</div>`;
 const bar=(l,v,max,u='%',ref,d=0)=>`<div class="bar"><span>${E(l)}</span><div><s style="width:${Math.min(100,v/max*100)}%"></s>${ref!=null?`<u style="left:${Math.min(99,ref/max*100)}%" title="Commune : ${nb(ref,d)} ${u}"></u>`:''}</div><b>${nb(v,d)} ${u}</b></div>`;
 const num=a=>`<div class="num">${a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
 const liste=(a,n=8)=>`<ul class="l">${a.slice(0,n).map(([x,y])=>`<li><span>${x}</span><span>${y}</span></li>`).join('')}</ul>${a.length>n?`<p class="src">et ${a.length-n} autres</p>`:''}`;
@@ -1154,13 +1160,23 @@ const mem={g(k,d){try{return JSON.parse(localStorage.getItem('atlas-'+k))??d}cat
 /* Carte */
 const map=L.map('map',{zoomControl:false,preferCanvas:true,maxZoom:20}).setView([47.2065,-1.5536],16);
 L.control.zoom({position:'topleft'}).addTo(map);L.control.scale({imperial:false,position:'topright'}).addTo(map);map.attributionControl.setPrefix('');
-const wmts=(id,st='normal',{f='image/png',n=16,o={}}={})=>L.tileLayer(`${IGN}wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=${id}&STYLE=${enc(st)}&FORMAT=${f}&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`,{maxNativeZoom:n,maxZoom:20,attribution:'IGN – Géoplateforme',...o});
-const wms=(b,l,{n=19,a='BRGM – Géorisques',min=0}={})=>L.tileLayer.wms(b,{layers:l,format:'image/png',transparent:true,version:'1.3.0',maxNativeZoom:n,minNativeZoom:min,maxZoom:20,attribution:a});
+/* Tuiles : nouvel essai après un échec, et tuiles gardées autour du site quand on dézoome au-delà de ce que le service sait dessiner (min) */
+L.Renderer.mergeOptions({padding:.5});
+const autour=km=>{const d=km??Math.min(2,Math.max(1,S.R/1000)),y=d*1000/KY,x=d*1000/kx(S.p[1]);return L.latLngBounds([S.p[1]-y,S.p[0]-x],[S.p[1]+y,S.p[0]+x])};
+const fiable=(l,min,km)=>{Object.assign(l.options,{updateWhenZooming:false,keepBuffer:3,...(min?{minNativeZoom:min}:{})});
+  l.on('tileerror',({tile:i,coords:c})=>{const n=i.essai=(i.essai||0)+1,u=i.adr||=i.src;if(n<3)setTimeout(()=>{if(l._tiles?.[l._tileCoordsToKey(c)]?.el===i)i.src=u+'&essai='+n},700*n*n)});
+  if(min)l._getTiledPixelBounds=function(c){if((map._animatingZoom?map._animateToZoom:map.getZoom())>=min)return L.GridLayer.prototype._getTiledPixelBounds.call(this,c);const b=autour(km),z=this._tileZoom;return L.bounds(map.project(b.getNorthWest(),z),map.project(b.getSouthEast(),z))};
+  return l};
+const wmts=(id,st='normal',{f='image/png',n=16,min=8,km=40,o={}}={})=>fiable(L.tileLayer(`${IGN}wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=${id}&STYLE=${enc(st)}&FORMAT=${f}&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`,{maxNativeZoom:n,maxZoom:20,attribution:'IGN – Géoplateforme',...o}),o.pane?0:min,km);
+const wms=(b,l,{n=19,a='BRGM – Géorisques',min=8,km=40,dpi}={})=>{const t=fiable(L.tileLayer.wms(b,{layers:l,format:'image/png',transparent:true,version:'1.3.0',tileSize:512,maxNativeZoom:n,maxZoom:20,attribution:a}),min,km);
+  if(dpi)t.getTileUrl=function(c){const d=dpi(c.z);return L.TileLayer.WMS.prototype.getTileUrl.call(this,c)+(d?'&format_options=dpi:'+d:'')};return t};
+/* Le Géoportail de l'urbanisme masque des dessins selon l'échelle : la résolution annoncée la corrige. En dessous du niveau 12, rien ; au-dessus de 15, le zonage perd ses couleurs. */
+const loin=z=>z<12?Math.round(90/2**(12-z)):0,zonage=z=>z>15?160*2**(z-16):loin(z);
 const SIG='https://datacarto.sigloire.fr/wms',GP=IGN+'wms-v/ows',DR={a:'DREAL Pays de la Loire'},lg=l=>`${GR}?version=1.3.0&service=WMS&request=GetLegendGraphic&sld_version=1.1.0&layer=${l}&format=image/png&STYLE=default`,li=f=>`${IGN}annexes/ressources/legendes/${f}`;
 map.createPane('sit').style.zIndex=450;Object.assign(map.createPane('iso').style,{zIndex:440,pointerEvents:'none'});map.createPane('fond').style.zIndex=150;
 const fonds={plan:wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','normal',{n:19,o:{pane:'fond'}}),photo:wmts('ORTHOIMAGERY.ORTHOPHOTOS','normal',{f:'image/jpeg',n:19,o:{pane:'fond'}}),a50:wmts('ORTHOIMAGERY.ORTHOPHOTOS.1950-1965','BDORTHOHISTORIQUE',{n:18,o:{pane:'fond'}}),c50:wmts('GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN50.1950','SCAN50_1950',{f:'image/jpeg',n:15,o:{pane:'fond'}}),em:wmts('GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40','normal',{f:'image/jpeg',n:15,o:{pane:'fond'}})};fonds.plan.addTo(map);
 const pts=(a,c,pop,r=5)=>L.layerGroup(a.map(x=>L.circleMarker([x.p[1],x.p[0]],{radius:r,color:'#fff',weight:1.2,fillColor:typeof c==='function'?c(x):c,fillOpacity:.95}).bindPopup(()=>pop(x))));
-const odsPts=(ds,sel,c,pop,r)=>async()=>{const j=await get(`${NM}${ds}/exports/json?limit=8000&select=${enc(sel)}&where=`+enc(near('geo_point_2d',S.p,Math.max(S.R,500))));return pts(j.filter(x=>x.geo_point_2d).map(x=>({...x,p:[x.geo_point_2d.lon,x.geo_point_2d.lat]})),c,pop,r)};
+const odsPts=(ds,sel,c,pop,r)=>async()=>{const j=await get(`${NM}${ds}/exports/json?limit=30000&select=${enc(sel)}&where=`+enc(near('geo_point_2d',S.p,Math.max(S.R,500))));return pts(j.filter(x=>x.geo_point_2d).map(x=>({...x,p:[x.geo_point_2d.lon,x.geo_point_2d.lat]})),c,pop,r)};
 const geo=(fc,style,pop)=>L.geoJSON(fc,{style,onEachFeature:(f,l)=>pop&&l.bindPopup(()=>pop(f))});
 /* Couche générique Nantes Métropole : charge les objets autour du site */
 const champs=(q,k)=>{const a=(k?.length?k:Object.keys(q)).filter(x=>q[x]!=null&&q[x]!==''&&typeof q[x]!=='object').slice(0,14);return k?.length?`<b>${E(q[a[0]]??'')}</b>`+a.slice(1).map(x=>E(q[x])).join('<br>'):a.map(x=>`<span style="color:#5b6673">${E(x.replace(/_/g,' '))} :</span> ${E(String(q[x]).slice(0,200))}`).join('<br>')};
@@ -1174,10 +1190,10 @@ function seuils(fc){const v=fc.features.map(f=>IND[indic][1](f.properties)).sort
 /* [thème, titre, couleur de repère, fabrique, visible d'office, légende] */
 const SDC={magistral:'#4a148c',structurant:'#7b1fa2',secondaire:'#c158dc',maillage:'#1e88e5',liaison:'#00897b'};
 const C={
- cad:['urba','Parcelles cadastrales','#e58a00',()=>wmts('CADASTRALPARCELS.PARCELLAIRE_EXPRESS','PCI vecteur',{n:19}),1],
- zone:['urba','Zonage du PLUm','#d33',()=>{const l=wms(GP,'zone_secteur,zone_secteur_psmv',{a:'Géoportail de l’urbanisme'});l.options.k=.55;return l},1],
- presc:['urba','Prescriptions du PLUm (EBC, emplacements réservés, OAP…)','#7a4',()=>wms(GP,'prescription',{a:'Géoportail de l’urbanisme'})],
- sup:['urba','Servitudes d’utilité publique','#a4a',()=>wms(GP,'sup',{a:'Géoportail de l’urbanisme'})],
+ cad:['urba','Parcelles cadastrales','#e58a00',()=>wmts('CADASTRALPARCELS.PARCELLAIRE_EXPRESS','PCI vecteur',{n:19,min:16,km:null}),1],
+ zone:['urba','Zonage du PLUm','#d33',()=>{const l=wms(GP,'zone_secteur,zone_secteur_psmv',{a:'Géoportail de l’urbanisme',n:17,min:11,km:22,dpi:zonage});l.options.k=.55;return l},1],
+ presc:['urba','Prescriptions du PLUm (EBC, emplacements réservés, OAP…)','#7a4',()=>wms(GP,'prescription',{a:'Géoportail de l’urbanisme',min:16,km:null})],
+ sup:['urba','Servitudes d’utilité publique','#a4a',()=>wms(GP,'sup',{a:'Géoportail de l’urbanisme',min:11,km:22,dpi:loin})],
  site:['urba','Sites classés','#4a7',()=>wms(SIG,'r_site_classe_r52',DR)],
  haut:['urba','Hauteur des bâtiments','#dd5a55',async()=>{const d=await charge('urba');if(!ok(d.b.bat))throw 0;return geo(d.b.bat.fc,f=>({color:'#fff',weight:.6,fillColor:f.properties.hauteur?HC(f.properties.hauteur):'#c4c9ce',fillOpacity:.9}),f=>`<b>${E(f.properties.usage_1||'Bâtiment')}</b>Hauteur ${f.properties.hauteur?nb(f.properties.hauteur,1)+' m':'non renseignée'}, ${f.properties.nombre_d_etages||'?'} niveau(x), ${nb(areaOf(f.geometry))} m² au sol`)},0,'<span style="color:#b98a2f">■</span> &lt; 7 m <span style="color:#f5a262">■</span> 7–13 <span style="color:#dd5a55">■</span> 13–19 <span style="color:#a3285a">■</span> 19–28 <span style="color:#5b0f3b">■</span> &gt; 28 m'],
  mnh:['urba','Relief bâti et végétal (LiDAR HD)','#888',()=>wmts('IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW','normal',{n:18})],
@@ -1192,7 +1208,7 @@ const C={
  rga:['risq','Retrait-gonflement des argiles','#e8b04a',()=>wms(GR,'ALEARG_REALISE_2019',{n:16}),0,`<img alt="Légende argiles" loading="lazy" src="${lg('ALEARG_REALISE_2019')}">`],
  icpe:['risq','Installations classées (rayon d’étude)','#7b1fa2',async()=>{const d=await charge('risq');if(!ok(d.icpe))throw 0;return pts(d.icpe,'#7b1fa2',x=>`<b>${E(x.raison_sociale)}</b>${E(x.regime_vig)}<br>${E(x.activite_principale)}`,7)},1],
  cas:['risq','Anciens sites industriels CASIAS (rayon d’étude)','#c2571a',async()=>{const d=await charge('risq');if(!ok(d.casias))throw 0;return pts(d.casias,'#c2571a',x=>`<b>${E(x.nom_etablissement)}</b>${E(x.adresse)}<br>${lien(x.fiche_risque,'Fiche')}`,4.5)},1],
- sis:['risq','Secteurs d’information sur les sols (zoomer)','#a22',()=>wms(GR,'SSP_CLASSIF_SIS_GE',{min:15})],
+ sis:['risq','Secteurs d’information sur les sols','#a22',()=>wms(GR,'SSP_CLASSIF_SIS_GE',{min:15,km:3})],
  gaz:['risq','Canalisations de gaz','#d4b400',()=>wms(GR,'C_GAZ',{n:14})],
  brD:['risq','Bruit des routes départementales (Lden)','#e55',()=>wms(SIG,'n_lda_rd_zinf_s_044',DR)],
  brF:['risq','Bruit ferroviaire (Lden)','#b3e',()=>wms(SIG,'n_lda_rff_zinf_s_044',DR)],
@@ -1322,9 +1338,11 @@ const VEC=['haut','icpe','cas','arb','lum','pop','f_bouche','f_comm','f_svc','f_
 let temps=mem.g('temps',[5,10,15]),tempsTC=mem.g('tempsTC',TEMPS_TC);
 let S={p:[-1.5536,47.2065],R:500,parcels:[]},T='syn',gen=0,data={},prom={},op=.7;
 const opac=l=>{if(l.setOpacity)l.setOpacity(op*(l.options.k||1));else if(l.eachLayer)l.eachLayer(x=>x.setStyle&&x.options.fillOpacity>0&&x.setStyle({fillOpacity:op*(x.options.k||1)}))};
+const enCours=new Set;let lent=0;
+setInterval(()=>{const q=[...enCours].some(visible)||Object.values(lay).some(l=>l.isLoading?.()&&map.hasLayer(l));lent=q?lent+1:0;$('#att').hidden=lent<2},350);
 async function montrer(k){
-  if(!lay[k]){const g=gen,msg=$('#lc-'+k);if(msg)msg.textContent=' (chargement…)';
-    try{const l=await C[k][3]();if(g!==gen&&VEC.includes(k))return;lay[k]||=l;/* deux appels simultanés : une seule couche */if(msg)msg.textContent=''}catch{if(msg)msg.textContent=' (indisponible)';return}}
+  if(!lay[k]){const g=gen,msg=$('#lc-'+k);if(msg)msg.textContent=' (chargement…)';enCours.add(k);
+    try{const l=await C[k][3]();if(g!==gen&&VEC.includes(k))return;lay[k]||=l;/* deux appels simultanés : une seule couche */if(msg)msg.textContent=''}catch{if(msg)msg.textContent=' (indisponible)';return}finally{enCours.delete(k)}}
   if(visible(k)&&!map.hasLayer(lay[k])){opac(lay[k]);lay[k].addTo(map);for(const q of ['velo','auto','tc']){const l=lay['iso_'+q];if(k.startsWith('iso_')&&l&&map.hasLayer(l))l.bringToBack()}}}
 const visible=k=>vis[k]&&(C[k][0]===T||C[k][0]==='cat'||C[k][0]==='sup'&&T!=='acc'),supActif=()=>Object.keys(MODES).some(k=>vis['sup_'+k]);
 function couchesMaj(){menuIso();for(const k in C){const on=visible(k);if(on)montrer(k);else if(lay[k])map.removeLayer(lay[k])}}
@@ -1353,9 +1371,9 @@ V.urba=({u,b,perm,ocs,dv})=>{let h='<h2>Règles d’urbanisme et tissu bâti</h2
   h+=L('Prescriptions',u.psurf,u.plin,u.ppct)+L('Informations et périmètres',u.isurf,u.ilin)+L('Servitudes d’utilité publique',u.sup,u.supl);
   h+='<p class="note">L’absence de servitude ici ne vaut pas certificat : toutes ne sont pas encore versées au Géoportail de l’urbanisme. Un certificat d’urbanisme fait foi.</p>';
   if(ok(dv.oap)&&dv.oap.length)h+=`<h3>OAP sectorielle</h3>${liste([...new Map(dv.oap.map(x=>[x.nom_oap+x.libelle,[E(x.libelle),E(x.nom_oap)]])).values()].map(x=>[x[0]+`<small style="display:block;color:var(--mut)">${x[1]}</small>`,'']),20)}${src('Nantes Métropole')}`;
-  h+=`<h3>Permis et déclarations récents dans ${m(S.R)}${ok(perm)?` (${perm.length})`:''}</h3>`+(ok(perm)?perm.length?liste(perm.map(x=>[`${E(x.type_dossier||'Dossier')}, ${E(x.adresse_du_terrain)}<small style="display:block;color:var(--mut)">${E(String(x.details_du_projet||'').replace(/<[^>]+>/g,' ').slice(0,130))}${x.surface_de_plancher?` – ${nb(x.surface_de_plancher)} m² de plancher`:''}</small>`,E(String(x.date_de_depot).split('-').reverse().join('/'))]),8):'<p>Aucun dossier en cours ou décidé depuis moins de deux mois.</p>':errB('Permis',perm))+src('Nantes Métropole. Les pièces affichées en mairie font foi.');
+  h+=`<h3>Permis et déclarations récents dans ${fR(S.R)}${ok(perm)?` (${perm.length})`:''}</h3>`+(ok(perm)?perm.length?liste(perm.map(x=>[`${E(x.type_dossier||'Dossier')}, ${E(x.adresse_du_terrain)}<small style="display:block;color:var(--mut)">${E(String(x.details_du_projet||'').replace(/<[^>]+>/g,' ').slice(0,130))}${x.surface_de_plancher?` – ${nb(x.surface_de_plancher)} m² de plancher`:''}</small>`,E(String(x.date_de_depot).split('-').reverse().join('/'))]),8):'<p>Aucun dossier en cours ou décidé depuis moins de deux mois.</p>':errB('Permis',perm))+src('Nantes Métropole. Les pièces affichées en mairie font foi.');
   h+=`<h3>Occupation du sol depuis 1952</h3>`;const oc=ok(ocs)?ocs.filter(ok):[];if(oc.length)h+=oc.map(o=>`<div style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;margin:5px 0"><b>${o.a}</b><div style="display:flex;height:24px">${o.v.map((v,i)=>v>.3?`<span title="${CLS[i][0]} : ${nb(v)} %" style="width:${v}%;background:${CLS[i][2]}"></span>`:'').join('')}</div></div>`).join('')+`<p style="font-size:13px;margin-top:6px">${CLS.map((c,i)=>[c,Math.max(...oc.map(o=>o.v[i])),oc.at(-1).v[i]]).filter(x=>x[1]>.5).map(([c,,v])=>`<span style="white-space:nowrap"><span style="color:${c[2]}">■</span> ${c[0]} ${nb(v)} %</span>`).join(' &nbsp;')} (part en ${oc.at(-1).a})</p>`;if(!ok(ocs)||oc.length<ANS.length)h+=errB(`Occupation du sol (${ok(ocs)?ANS.filter(a=>!oc.some(o=>o.a===a)).join(', '):'toutes les années'})`,ok(ocs)?ocs.find(o=>!ok(o)):ocs);h+=src('Nantes Métropole, photo-interprétation');
-  h+=`<h3>Tissu bâti dans ${S.R} m</h3>`;const t=b.bat;
+  h+=`<h3>Tissu bâti dans ${fR(S.R)}</h3>`;const t=b.bat;
   if(ok(t)&&t.n){h+=num([[nb(t.hmed,1)+' m','hauteur médiane'],[nb(t.h90,1)+' m','hauteur dépassée par 10 % du bâti'],[nb(t.ces*100)+' %','du sol est bâti']]);h+=t.usages.slice(0,6).map(([l,a])=>bar(l,a/t.emprise*100,100)).join('')+src(`BD TOPO IGN, ${nb(t.n)} bâtiments, part de l’emprise au sol par usage`)}else if(!ok(t))h+=errB('Bâtiments',t);
   h+='<h3>Performance énergétique du voisinage</h3>';
   if(ok(b.dpe)&&b.dpe.total){const o='ABCDEFG'.split('').map(c=>[c,(b.dpe.v.find(v=>v[0]===c)||[0,0])[1]]),mx=Math.max(...o.map(x=>x[1]/b.dpe.total*100));h+=o.map(([l,n])=>bar('Étiquette '+l,n/b.dpe.total*100,mx)).join('');if(ok(b.chauffage))h+=`<p style="margin-top:8px">Chauffage : ${b.chauffage.v.slice(0,4).map(([l,n])=>E(l)+' '+nb(n/b.chauffage.total*100)+' %').join(', ')}.</p>`;h+=src(`ADEME, ${nb(b.dpe.total)} DPE de logements existants depuis juillet 2021`)}else h+=ok(b.dpe)?'<p>Aucun DPE dans ce rayon.</p>':errB('DPE',b.dpe);
@@ -1393,7 +1411,7 @@ V.risq=d=>{let h='<h2>Risques naturels et technologiques</h2>';if(!ok(d.poly))h+
 
 V.bio=d=>{let h='<h2>Trames écologiques et biodiversité</h2>';
   h+='<h3>Trame verte</h3>';
-  if(ok(d.arb)){h+=num([[nb(d.arb.n),`arbres publics dans ${S.R} m`],[nb(d.arb.genres.length),'genres botaniques'],[ok(d.veg)?nb(d.veg.m2/(Math.PI*S.R*S.R)*100,1)+' %':'–','du sol en bois et haies']]);const t=sum(d.arb.genres,x=>x[1]);if(d.arb.genres.length)h+=d.arb.genres.slice(0,5).map(([g,n])=>bar(g,n/t*100,Math.max(20,d.arb.genres[0][1]/t*100))).join('');h+=src('Patrimoine arboré de Nantes Métropole (arbres privés non compris), BD TOPO')}else h+=errB('Arbres',d.arb);
+  if(ok(d.arb)){h+=num([[nb(d.arb.n),`arbres publics dans ${fR(S.R)}`],[nb(d.arb.genres.length),'genres botaniques'],[ok(d.veg)?nb(d.veg.m2/(Math.PI*S.R*S.R)*100,1)+' %':'–','du sol en bois et haies']]);const t=sum(d.arb.genres,x=>x[1]);if(d.arb.genres.length)h+=d.arb.genres.slice(0,5).map(([g,n])=>bar(g,n/t*100,Math.max(20,d.arb.genres[0][1]/t*100))).join('');h+=src('Patrimoine arboré de Nantes Métropole (arbres privés non compris), BD TOPO')}else h+=errB('Arbres',d.arb);
   if(ok(d.frais)&&d.frais.length)h+=`<h3>Îlots de fraîcheur les plus proches</h3>${liste(d.frais.map(x=>[E(x.nom)+`<small style="display:block;color:var(--mut)">${E(x.type)}</small>`,m(x.d)]),4)}`;
   h+='<h3>Trame bleue</h3><dl>';
   h+=kv('Eau de surface la plus proche',ok(d.eau)?m(d.eau.d)+` (${E(d.eau.n.toLowerCase())})`:d.eau===null?'à plus de 2 km':'source indisponible');
@@ -1401,7 +1419,7 @@ V.bio=d=>{let h='<h2>Trames écologiques et biodiversité</h2>';
   h+=kv('Zones humides (SAGE Estuaire)',ok(d.zh)?d.zh.length?`${d.zh.length} à moins de 1,5 km, la plus proche : ${m(d.zh[0].d)}`:'aucune à moins de 1,5 km':'source indisponible')+'</dl>';
   h+='<h3>Trame noire</h3>';const pal=x=>x===0?'<b>le site est dedans</b>':x==null?'à plus de 2 km':x&&x.err?'source indisponible':`à moins de ${m(x)}`;
   h+=`<dl>${kv('Trame noire fonctionnelle',pal(d.tnF))}${kv('Trame noire à restaurer',pal(d.tnR))}</dl>`;
-  if(ok(d.lum)){h+=num([[nb(d.lum.n),`points lumineux publics dans ${S.R} m`],[nb(d.lum.w/1000,1)+' kW','de puissance installée'],[d.lum.n?nb((d.lum.types.find(x=>x[0]==='LED')?.[1]||0)/d.lum.n*100)+' %':'–','en LED']])}else h+=errB('Éclairage public',d.lum);
+  if(ok(d.lum)){h+=num([[nb(d.lum.n),`points lumineux publics dans ${fR(S.R)}`],[nb(d.lum.w/1000,1)+' kW','de puissance installée'],[d.lum.n?nb((d.lum.types.find(x=>x[0]==='LED')?.[1]||0)/d.lum.n*100)+' %':'–','en LED']])}else h+=errB('Éclairage public',d.lum);
   h+=src('Nantes Métropole : trame noire et luminaires. La température de couleur n’est pas renseignée partout.');
   h+=`<h3>Zones protégées et inventaires dans 5 km (${d.zones.length})</h3>${d.zonesErr?errB(d.zonesErr+' inventaire(s)',{err:'réessayer'}):''}`;
   h+=d.zones.length?liste(d.zones.map(z=>[lien(z.url,z.nom)+`<small style="display:block;color:var(--mut)">${E(z.type)}</small>`,m(z.d)]),12)+src('PatriNat, INPN'):'<p>Aucune.</p>';
@@ -1460,7 +1478,7 @@ V.clim=d=>{const lat=S.p[1],hn=j=>soleil(lat,j,12)[0];let h='<h2>Soleil, vent et
   h+=`<h3>Vents dominants de ${domine(d.rose)}</h3>`+svgRose(d.rose)+`<h3>Températures et pluie en ${d.an}</h3>`+svgMois(d.mois)+'<p style="font-size:14px">En haut : minimum, moyenne et maximum du mois. En bas : pluie.</p>'+num([[nb(d.djuH),'degrés-jours de chauffage (base 18 °C, calcul horaire)'],[nb(d.j30),'jours à 30 °C et plus'],[nb(d.pluie)+' mm','de pluie']]);
   return h+`<p class="note">Une seule année (${d.an}) et un modèle régional : l’îlot de chaleur urbain et les effets de rue ne sont pas représentés.</p>`+src('réanalyse ERA5 via Open-Meteo')};
 
-V.pop=d=>{let h=`<h2>Qui habite dans ${m(S.R)} ?</h2>`;if(d.err)return h+errB('Données INSEE',d);const a=d.ici,r=ok(d.ref)?d.ref:null,com=E(S.info?.adresse?.city||'la commune');
+V.pop=d=>{let h=`<h2>Qui habite dans ${fR(S.R)} ?</h2>`;if(d.err)return h+errB('Données INSEE',d);const a=d.ici,r=ok(d.ref)?d.ref:null,com=E(S.info?.adresse?.city||'la commune');
   if(S.info?.iris)h+=`<p>Quartier IRIS : ${E(S.info.iris.nom_iris)}</p>`;if(!a||!a.ind)return h+'<p>Aucun habitant recensé dans ce rayon.</p>';
   h+=num([[nb(a.ind),'habitants'],[nb(a.men),'ménages'],[nb(a.taille,1),'personnes par ménage']]);
   h+=`<h3>Niveau de vie</h3>${bar('Moyen par personne',a.snv,40000,'€',r?.snv)}${bar('Ménages pauvres',a.pauv,50,'%',r?.pauv)}`;
@@ -1469,7 +1487,7 @@ V.pop=d=>{let h=`<h2>Qui habite dans ${m(S.R)} ?</h2>`;if(d.err)return h+errB('D
   h+=`<p style="margin-top:12px">Trait noir : valeur de ${com}. Surface moyenne des logements : ${nb(a.surf)} m²${r?` contre ${nb(r.surf)} m²`:''}.</p>`;
   return h+`<p class="note">${a.n} carreaux de 200 m, dont ${a.est} avec des valeurs estimées par l’INSEE pour protéger le secret statistique. Les 18–24 ans sont obtenus par différence.</p>`+src('INSEE, dispositif Filosofi, données carroyées diffusées par l’IGN (vérifier le millésime avant publication)')};
 
-V.serv=d=>{let h=`<h2>Commerces, services et santé dans ${m(S.R)}</h2>`;const F=d.fam;
+V.serv=d=>{let h=`<h2>Commerces, services et santé dans ${fR(S.R)}</h2>`;const F=d.fam;
   h+=`<div class="num">${Object.entries(FAM).filter(([f])=>f==='pub'?!d.eqErr:!d.err).map(([f,[t,c]])=>`<div><b style="color:${c}">${nb(F[f].length)}</b><span>${t}</span></div>`).join('')}</div>`;
   if(d.err)h+=errB('Commerces, services et santé',d);
   /* par type : nombre, puis le plus proche */
@@ -1482,7 +1500,7 @@ V.serv=d=>{let h=`<h2>Commerces, services et santé dans ${m(S.R)}</h2>`;const F
   h+=src(`${d.par?E(d.par)+' pour les commerces, services et professionnels de santé ; ':''}Nantes Métropole pour les équipements publics. Distances à vol d’oiseau.`)+'<p class="note">Ces relevés ne sont pas exhaustifs, surtout pour les professionnels de santé. Un passage sur place reste utile.</p>';
   const v=d.dv;if(ok(v.sirene)&&v.sirene.length){const t=sum(v.sirene,x=>x.n);h+=`<h3>Tissu économique (${nb(t)} établissements actifs)</h3>${v.sirene.filter(x=>x.sectionetablissement).slice(0,8).map(x=>bar(x.sectionetablissement,x.n/t*100,Math.max(20,v.sirene[0].n/t*100))).join('')}${src('base Sirene, Nantes Métropole. Compte aussi les établissements sans salarié.')}`}else if(!ok(v.sirene))h+=errB('Établissements',v.sirene);return h};
 
-V.trans=d=>{let h=`<h2>Se déplacer dans ${m(S.R)}</h2>`;const R=S.R,dans=L=>L.filter(x=>x.d<=R),D8=s=>s.split('-').reverse().join('/');
+V.trans=d=>{let h=`<h2>Se déplacer dans ${fR(S.R)}</h2>`;const R=S.R,dans=L=>L.filter(x=>x.d<=R),D8=s=>s.split('-').reverse().join('/');
   h+='<h3 style="margin-top:0">Transports en commun</h3>';
   h+=num([[nb(d.li.length),'lignes'],[nb(dans(d.arr).length),'arrêts'],[d.tram?m(d.tram.d):'–',`jusqu’au tramway${d.tram?` (${E(d.tram.nom)})`:''}`]]);
   h+=d.li.length?`<ul class="l">${d.li.map(x=>`<li><span>${puce(x.i)} ${E(TC.lignes[x.i][1])}<small style="display:block;color:var(--mut)">${E(x.nom)} à ${m(x.d)}</small></span><span style="text-align:right">${x.h>=2?`toutes les ${nb(Math.max(1,Math.round(120/x.h)))} min`:x.h?'1 passage':'aucun'}<small style="display:block">de 8 h à 9 h</small></span></li>`).join('')}</ul>`:'<p>Aucune ligne dans ce rayon.</p>';
@@ -1528,7 +1546,7 @@ function synth(){const A=[],D=data,add=(t,n,x,y='')=>A.push([n,x,`${y}${y?' – 
   if(D.ener){const r=D.ener.rc;if(ok(r)&&r.isEligible)add('ener','b',`Réseau de chaleur raccordable à ${nb(r.distance)} m`,r.rateENRR!=null?`${nb(r.rateENRR)} % renouvelable ou de récupération`:'');if(D.ener.c.ghi)add('ener','b',`${nb(D.ener.c.ghi)} kWh/m² de soleil par an`,'')}
   if(D.trans){const t=D.trans.tram;if(t&&t.d<=1000)add('trans',t.d<=500?'b':'n',`Tramway à ${m(t.d)}`,`Arrêt ${E(t.nom)}, ligne${t.l.length>1?'s':''} ${t.l.map(x=>E(TC.lignes[x[0]][0])).join(', ')}`);else add('trans','m','Pas de tramway à moins de 1 km','')}
   if(ok(D.acc?.pied)&&ok(D.acc.pied.hab)){const t=D.acc.temps.find(t=>t>=10)||D.acc.temps.at(-1);const q=D.acc.tc,u=ok(q)&&ok(q.hab)?q.temps.find(t=>t>=30)||q.temps.at(-1):0;add('acc','n',`${nb(Math.round(D.acc.pied.hab.v[t]/10)*10)} habitants à ${t} min à pied`,[ok(D.acc.velo)&&ok(D.acc.velo.hab)?`${nb(Math.round(D.acc.velo.hab.v[t]/10)*10)} à vélo`:'',u?`${nb(Math.round(q.hab.v[u]/100)*100)} à ${u} min en transports en commun`:''].filter(Boolean).join(', '))}
-  if(D.pop?.ici&&ok(D.pop.ref)){const e=(D.pop.ici.snv/D.pop.ref.snv-1)*100;add('pop','n',`Niveau de vie ${Math.abs(e)<3?'proche de':e>0?nb(e)+' % au-dessus de':nb(-e)+' % sous'} la moyenne communale`,`${nb(D.pop.ici.ind)} habitants dans ${m(S.R)}`)}
+  if(D.pop?.ici&&ok(D.pop.ref)){const e=(D.pop.ici.snv/D.pop.ref.snv-1)*100;add('pop','n',`Niveau de vie ${Math.abs(e)<3?'proche de':e>0?nb(e)+' % au-dessus de':nb(-e)+' % sous'} la moyenne communale`,`${nb(D.pop.ici.ind)} habitants dans ${fR(S.R)}`)}
   return A.sort((a,b)=>'fmbn'.indexOf(a[0])-'fmbn'.indexOf(b[0]))}
 V.syn=()=>{const reste=['urba','risq','bio','ener','pop','serv','trans'].filter(t=>!data[t]),a=S.info?.adresse,sf=sum(S.parcels,f=>f.properties.contenance);
   let h=`<h2>${S.parcels.length>1?S.parcels.length+' parcelles, ':''}${sf?nb(sf)+' m² à étudier':'Site à étudier'}</h2><dl>${kv('Adresse la plus proche',E(a?.label||'–'))}${kv('Références cadastrales',S.parcels.map(f=>E(f.properties.section+' '+f.properties.numero)).join(', ')||'non cadastré')}${kv('Altitude du sol',S.info?.z!=null?nb(S.info.z,1)+' m NGF':'–')}${kv('Coordonnées',S.p[1].toFixed(5)+', '+S.p[0].toFixed(5))}</dl><h3>Points à retenir</h3>`;
@@ -1546,9 +1564,11 @@ function onglet(t){if(T==='acc'&&t!=='acc'&&!supActif())map.setView([S.p[1],S.p[
 async function lancer(t){const g=gen;try{await charge(t)}catch(e){if(g===gen)$('#pan').insertAdjacentHTML('beforeend',errB(TH[t][0],{err:e.message}));delete prom[t];return}if(g!==gen)return;
   if(T===t)rendre();else if(T==='syn'&&document.activeElement?.id!=='notes'){const y=$('#pan').scrollTop;rendre();$('#pan').scrollTop=y}}
 const gs=L.layerGroup().addTo(map);
-function dessin(){gs.clearLayers();const red='#e0301e';L.circle([S.p[1],S.p[0]],{radius:S.R,pane:'sit',color:red,weight:1.5,dashArray:'6 6',fill:false,interactive:false}).addTo(gs);
+let cercle;function dessin(){gs.clearLayers();const red='#e0301e';cercle=L.circle([S.p[1],S.p[0]],{radius:S.R,pane:'sit',color:red,weight:1.5,dashArray:'6 6',fill:false,interactive:false}).addTo(gs);
   if(S.parcels.length)L.geoJSON({type:'FeatureCollection',features:S.parcels},{pane:'sit',interactive:false,style:{color:red,weight:3.5,fillColor:red,fillOpacity:.12}}).addTo(gs);else L.circleMarker([S.p[1],S.p[0]],{pane:'sit',radius:7,color:'#fff',weight:2,fillColor:red,fillOpacity:1,interactive:false}).addTo(gs)}
-function relance(){gen++;data={};prom={};for(const k of VEC)if(lay[k]){map.removeLayer(lay[k]);delete lay[k]}dessin();rendre();couchesMaj();
+const SANSR=['acc','clim','ener'];
+function relance(rayon){gen++;const gd={},gp={};if(rayon)for(const t of SANSR)if(data[t]){gd[t]=data[t];gp[t]=prom[t]}data=gd;prom=gp;for(const k of VEC)if(lay[k]&&!(gd.acc&&/^(iso|sup)_/.test(k))){map.removeLayer(lay[k]);delete lay[k]}dessin();rendre();couchesMaj();
+  for(const k in lay)if(lay[k]._getTiledPixelBounds&&map.hasLayer(lay[k])&&map.getZoom()<lay[k].options.minNativeZoom)lay[k]._update();
   mem.s('site',{p:S.p,R:S.R,autres:S.parcels.slice(1).map(f=>f.pt)});
   ['urba','risq','clim','ener','pop','serv','trans','acc','bio'].forEach(lancer)}
 let jeton=0;
@@ -1573,7 +1593,26 @@ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{for(const k in fonds)k===b.dataset.f?fonds[k].addTo(map):map.removeLayer(fonds[k]);document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('#op').oninput=e=>{op=e.target.value/100;for(const k in lay)if(map.hasLayer(lay[k]))opac(lay[k])};
 $('#nav').onclick=e=>{const t=e.target.dataset.t;if(t)onglet(t)};
-$('#ray').onchange=e=>{S.R=+e.target.value;map.fitBounds(L.latLng(S.p[1],S.p[0]).toBounds(S.R*2.1));relance()};
+/* Rayon d'étude : saisie libre avec unité, molette et flèches. Le cercle suit aussitôt, l'analyse repart quand la valeur est stable. */
+const RMIN=10,RMAX=5000,UNITES=[[/^(m|m[eè]tres?|)$/,1],[/^(km|kms|kilom[eè]tres?)$/,1000],[/^(hm|hectom[eè]tres?)$/,100],[/^(dam|d[eé]cam[eè]tres?)$/,10],[/^(cm|centim[eè]tres?)$/,.01],[/^(ft|pieds?|')$/,.3048],[/^(yd|yards?)$/,.9144],[/^(mi|miles?)$/,1609.344]];
+function lireRayon(t){const x=String(t).toLowerCase().replace(/[\s\u00a0\u202f]+/g,'').match(/^(\d+(?:[.,]\d+)?|[.,]\d+)([a-zéè']*)$/);if(!x)return null;const u=UNITES.find(u=>u[0].test(x[2]));return u?Math.round(parseFloat(x[1].replace(',','.'))*u[1]):null}
+{const I=$('#ray');let rv=S.R,tr,tm2,cumul=0;
+  const mot=t=>{$('#rayM').textContent=t;$('#rayM').hidden=!t;clearTimeout(tm2);if(t)tm2=setTimeout(()=>$('#rayM').hidden=true,5000)};
+  const borne=v=>Math.min(RMAX,Math.max(RMIN,v));
+  const affiche=v=>{rv=v;I.value=fR(v);I.setAttribute('aria-valuenow',v);I.setAttribute('aria-valuetext',fR(v));I.removeAttribute('aria-invalid')};
+  const valide=()=>{clearTimeout(tr);if(rv===S.R)return;S.R=rv;const b=L.latLng(S.p[1],S.p[0]).toBounds(rv*2.1),v=map.getBounds(),h=v.getNorth()-v.getSouth();if(!v.contains(b)||(b.getNorth()-b.getSouth())<h*.2)map.fitBounds(b);relance(true)};
+  const regle=v=>{affiche(borne(v));mot('');cercle?.setRadius(rv);clearTimeout(tr);tr=setTimeout(valide,650)};
+  const saisi=()=>{const v=lireRayon(I.value);return v==null?rv:borne(v)};
+  const pas=v=>v<50?5:v<200?10:v<1000?50:v<2000?100:200,PALIERS=[10,50,100,200,300,500,750,1000,1500,2000,3000,4000,5000];
+  const bouge=(sens,fin)=>{const v=saisi();if(fin)return regle(v+sens);const p=pas(sens>0?v:v-1);regle(sens>0?Math.floor(v/p+1)*p:Math.ceil(v/p-1)*p)};
+  const lit=()=>{const v=lireRayon(I.value);if(v==null){I.setAttribute('aria-invalid',true);mot('Distance non reconnue. Exemples : 350, 350 m, 1,2 km.');return false}
+    const w=borne(v);affiche(w);mot(w===v?'':`Le rayon va de ${fR(RMIN)} à ${fR(RMAX)}.`);cercle?.setRadius(w);valide();return true};
+  I.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();const d=e.deltaY||e.deltaX;cumul=Math.sign(cumul)===Math.sign(d)?cumul+d*(e.deltaMode?40:1):d*(e.deltaMode?40:1);if(Math.abs(cumul)<30)return;cumul=0;bouge(d<0?1:-1,e.shiftKey)},{passive:false});
+  I.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();bouge(k==='ArrowUp'?1:-1,e.shiftKey)}
+    else if(k==='PageUp'||k==='PageDown'){e.preventDefault();const v=saisi();regle(k==='PageUp'?PALIERS.find(x=>x>v)??RMAX:PALIERS.findLast(x=>x<v)??RMIN)}
+    else if(k==='Enter'){e.preventDefault();if(lit())I.select()}else if(k==='Escape'){clearTimeout(tr);affiche(S.R);mot('');cercle?.setRadius(S.R);I.select()}});
+  I.addEventListener('focus',()=>I.select());I.addEventListener('input',()=>{clearTimeout(tr);I.removeAttribute('aria-invalid')});
+  I.addEventListener('blur',()=>{if(!lit())affiche(S.R)});I.majRayon=()=>affiche(S.R);affiche(S.R)}
 let tm;$('#q').oninput=e=>{clearTimeout(tm);const v=e.target.value.trim();if(v.length<3){$('#sug').innerHTML='';return}tm=setTimeout(()=>suggere(v),300)};
 async function suggere(v,go){$('#sug').innerHTML='<button disabled>Recherche…</button>';const r=await safe(search(v));if($('#q').value.trim()!==v)return;if(ok(r)){const l=r.features.filter(f=>/^44/.test(f.properties.citycode));if(l.length)r.features=l}$('#sug').innerHTML=ok(r)?r.features.map(f=>`<button data-p="${f.geometry.coordinates.join()}">${E(f.properties.label)}</button>`).join('')||'<button disabled>Aucune adresse trouvée</button>':`<button disabled>Recherche indisponible (${E(r.err)})</button>`;if(go)$('#sug button[data-p]')?.click()}
 $('#q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const v=$('#q').value.trim();clearTimeout(tm);if($('#sug button[data-p]'))$('#sug button[data-p]').click();else if(v.length>2)suggere(v,1)}if(e.key==='Escape')$('#sug').innerHTML=''};
@@ -1607,7 +1646,7 @@ $('#pan').addEventListener('click',e=>{const g=e.target.dataset.go,a=e.target.da
   if(a==='json')telecharge({date:new Date().toISOString(),site:{point:S.p,rayon_m:S.R,adresse:S.info?.adresse?.label,altitude:S.info?.z,parcelles:S.parcels.map(f=>f.properties)},...data,hypotheses:H,energie:data.ener?calcul(data.ener.c):null},'atlas_site_'+cle().replace(/[^\w-]/g,'_')+'.json');
   if(a==='geojson')telecharge({type:'FeatureCollection',features:S.parcels},'parcelles_'+cle().replace(/[^\w-]/g,'_')+'.geojson');
   if(a==='print')imprimer()});
-function imprimer(){const t0=T;$('#imp').innerHTML=`<h1>Analyse de site – ${E(S.info?.adresse?.label||'')}</h1><p>Rayon d’étude ${m(S.R)}, édité le ${new Date().toLocaleDateString('fr-FR')}</p>`+Object.keys(TH).filter(t=>t!=='cat'&&(t==='syn'||data[t])).map(t=>`<section style="--t:${TH[t][1]}">${V[t](data[t]).replace(/ id="[^"]+"/g,'').replace(/<textarea[^>]*>([\s\S]*?)<\/textarea>/,(x,n)=>`<p style="white-space:pre-wrap">${n||'Aucune note.'}</p>`)}</section>`).join('');T=t0;
+function imprimer(){const t0=T;$('#imp').innerHTML=`<h1>Analyse de site – ${E(S.info?.adresse?.label||'')}</h1><p>Rayon d’étude ${fR(S.R)}, édité le ${new Date().toLocaleDateString('fr-FR')}</p>`+Object.keys(TH).filter(t=>t!=='cat'&&(t==='syn'||data[t])).map(t=>`<section style="--t:${TH[t][1]}">${V[t](data[t]).replace(/ id="[^"]+"/g,'').replace(/<textarea[^>]*>([\s\S]*?)<\/textarea>/,(x,n)=>`<p style="white-space:pre-wrap">${n||'Aucune note.'}</p>`)}</section>`).join('');T=t0;
   /* cadrer la carte au format de la page avant d'imprimer */
   map.closePopup();const c=map.getCenter(),z=map.getZoom();document.body.classList.add('pr');map.invalidateSize({animate:false});map.fitBounds(L.latLng(S.p[1],S.p[0]).toBounds(S.R*2.05),{animate:false});
   setTimeout(()=>{window.print();document.body.classList.remove('pr');map.invalidateSize({animate:false});map.setView(c,z,{animate:false})},1800)}
@@ -1617,7 +1656,7 @@ let bloque=false;function alerteReseau(csp){if(bloque)return;bloque=true;$('#blo
 addEventListener('securitypolicyviolation',e=>{if(/connect|img|default/.test(e.effectiveDirective||e.violatedDirective))alerteReseau(true)});
 search('Nantes').catch(()=>{if(!bloque)alerteReseau(self.origin==='null'&&location.protocol!=='file:'||self!==top)});
 
-const deb=mem.g('site',null);if(deb?.p){S.R=deb.R||500;$('#ray').value=S.R}
+const deb=mem.g('site',null);if(deb?.p){S.R=Math.min(RMAX,Math.max(RMIN,+deb.R||500));$('#ray').majRayon()}
 const p0=deb?.p||[-1.5536,47.2065];map.setView([p0[1],p0[0]],16);T='syn';rendre();choisir(p0,{autres:deb?.autres||[]});
 
 </script></body></html>
