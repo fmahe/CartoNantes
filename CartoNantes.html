@@ -732,10 +732,12 @@ ul.l li>span:first-child{flex:1}ul.l li>span:last-child:not(:first-child){flex:n
 table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}th{font-weight:500;color:var(--mut);text-align:right;vertical-align:bottom;line-height:1.2;padding:4px 0 4px 8px}td{text-align:right;border-top:1px solid var(--line);padding:6px 0 6px 8px;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left;padding-left:0;white-space:nowrap}.scroll{overflow-x:auto}
 textarea{height:110px;padding:8px}
 svg text{font:13px "Instrument Sans",sans-serif;fill:var(--ink)}
-.outils{position:absolute;z-index:500;left:12px;bottom:26px;display:flex;flex-wrap:wrap;gap:6px;right:12px;pointer-events:none}
+.outils{position:absolute;z-index:1001;left:12px;bottom:26px;display:flex;flex-wrap:wrap;gap:6px;right:12px;pointer-events:none}
 .outils>*{pointer-events:auto}
 .seg{display:flex;background:#fff;border-radius:4px;box-shadow:0 1px 6px #0004;overflow:hidden}
 .seg button{border:0;background:#fff;padding:0 13px;height:40px;font-weight:600;font-size:14px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button.on{background:var(--ink);color:#fff}
+#isoZ{position:relative}#isoM{position:absolute;left:0;bottom:46px;width:290px;max-height:min(420px,calc(100vh - 110px));overflow:auto;background:#fff;border-radius:4px;box-shadow:0 1px 6px #0004;padding:8px 12px 12px;line-height:1.3}#isoM[hidden]{display:none}#isoM label{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:14px}#isoM input{width:17px;height:17px;accent-color:var(--ink);flex:none}#isoM .leg{margin-bottom:4px}
 .seg label{display:flex;align-items:center;gap:8px;padding:0 12px;font-size:14px;font-weight:600}.seg input{width:90px}
 .leaflet-container{font:13px "Instrument Sans",sans-serif}.leaflet-popup-content{font-size:14px;line-height:1.4;max-height:300px;overflow:auto}
 .leaflet-popup-content b{display:block}
@@ -743,12 +745,13 @@ svg text{font:13px "Instrument Sans",sans-serif;fill:var(--ink)}
 .pr #carte{width:680px;height:415px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(max-width:1000px){body{grid-template-columns:minmax(0,1fr) 400px}}
-@media(max-width:760px){body{display:block;overflow:auto;height:auto}#carte{height:56vh}aside{height:auto;border:0}#pan{overflow:visible}.outils{bottom:22px}.bar{grid-template-columns:120px minmax(0,1fr) 72px}}
+@media(max-width:760px){body{display:block;overflow:auto;height:auto}#carte{height:56vh}aside{height:auto;border:0}#pan{overflow:visible}.outils{bottom:22px}#isoZ{position:static}#isoM{bottom:100%;margin-bottom:6px;max-height:calc(56vh - 190px)}.bar{grid-template-columns:120px minmax(0,1fr) 72px}}
 @media print{@page{size:A4;margin:14mm}body{display:block;overflow:visible;height:auto}#carte,.pr #carte{height:110mm;width:100%}aside,.outils,.leaflet-control-zoom{display:none!important}.imp{display:block}.imp section{break-inside:auto;margin-top:8mm}.imp h2{border-bottom:2px solid var(--ink)}.imp .couches,.imp .act{display:none}.imp h2,.imp h3{break-after:avoid}.imp svg{max-height:85mm}.imp h1{margin-top:5mm}.bar{break-inside:avoid}.imp h3,.al,.kv,svg{break-inside:avoid}html{height:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 <main id="carte"><div id="map"></div><div id="bloc" hidden></div>
 <div class="outils">
 <div class="seg" role="group" aria-label="Action du clic"><button data-m="site" aria-pressed="true">Choisir le site</button><button data-m="plus" aria-pressed="false">Ajouter une parcelle</button><button data-m="info" aria-pressed="false">Interroger</button></div>
+<div id="isoZ"><div class="seg"><button id="isoB" aria-expanded="false" aria-controls="isoM">Isochrones</button></div><div id="isoM" hidden></div></div>
 <div class="seg" role="group" aria-label="Fond de carte"><button data-f="plan" aria-pressed="true">Plan</button><button data-f="photo" aria-pressed="false">Photo</button><button data-f="a50" aria-pressed="false">Photo 1950</button><button data-f="c50" aria-pressed="false">Carte 1950</button><button data-f="em" aria-pressed="false">État-major</button></div>
 <div class="seg"><label>Opacité <input type="range" id="op" min="10" max="100" value="70"></label></div>
 </div></main>
@@ -1323,10 +1326,14 @@ async function montrer(k){
   if(!lay[k]){const g=gen,msg=$('#lc-'+k);if(msg)msg.textContent=' (chargement…)';
     try{const l=await C[k][3]();if(g!==gen&&VEC.includes(k))return;lay[k]||=l;/* deux appels simultanés : une seule couche */if(msg)msg.textContent=''}catch{if(msg)msg.textContent=' (indisponible)';return}}
   if(visible(k)&&!map.hasLayer(lay[k])){opac(lay[k]);lay[k].addTo(map);for(const q of ['velo','auto','tc']){const l=lay['iso_'+q];if(k.startsWith('iso_')&&l&&map.hasLayer(l))l.bringToBack()}}}
-const visible=k=>vis[k]&&(C[k][0]===T||C[k][0]==='cat'||C[k][0]==='sup'&&T!=='acc'),supActif=()=>Object.keys(MODES).some(k=>vis['sup_'+k]);let supOuvert=false;
-function couchesMaj(){for(const k in C){const on=visible(k);if(on)montrer(k);else if(lay[k])map.removeLayer(lay[k])}}
-const panCouches=()=>grpCouches(c=>c[0]===T||c[0]==='cat','Couches de la carte',innerWidth>760)+(T==='acc'?'':grpCouches(c=>c[0]==='sup','Superposer les isochrones',supOuvert||supActif(),'sup'));
-const grpCouches=(filtre,titre,ouvert,id)=>{const L_=Object.entries(C).filter(([,c])=>filtre(c));return L_.length?`<details class="couches" ${id?`id="g-${id}"`:''} ${ouvert?'open':''}><summary>${titre}</summary>${L_.map(([k,c])=>{const leg=vis[k]?typeof c[5]==='function'?c[5]():c[5]:'';return `<div class="lc"><label><input type="checkbox" data-c="${k}" ${vis[k]?'checked':''}>${c[6]||ech('s',c[2])}<span>${E(c[1])}<span id="lc-${k}"></span></span></label>${c[7]?`<button type="button" class="inf" aria-label="Source des données : ${E(c[1])}" data-src="${E(c[7])}">i</button>`:''}</div>${leg?`<div class="leg">${leg}</div>`:''}${k==='pop'?`<label for="ind" style="padding-left:25px">Indicateur <select id="ind">${Object.entries(IND).map(([i,[l]])=>`<option value="${i}" ${i===indic?'selected':''}>${l}</option>`).join('')}</select></label>${data.pop?.fc?`<div class="leg">${(s=>`<p>${IND[indic][0]}, cinq classes d’effectifs égaux</p>`+lgn(RAMP.map((c,i)=>[ech('s',c),i===0?'moins de '+nb(s[0]):i===4?nb(s[3])+' et plus':`${nb(s[i-1])} à ${nb(s[i])}`]),1))(seuils(data.pop.fc))}</div>`:''}`:''}`}).join('')}${id&&supActif()?'<div class="act" style="margin-top:8px"><button data-a="cadre">Cadrer les isochrones</button></div>':''}</details>`:''};
+const visible=k=>vis[k]&&(C[k][0]===T||C[k][0]==='cat'||C[k][0]==='sup'&&T!=='acc'),supActif=()=>Object.keys(MODES).some(k=>vis['sup_'+k]);
+function couchesMaj(){menuIso();for(const k in C){const on=visible(k);if(on)montrer(k);else if(lay[k])map.removeLayer(lay[k])}}
+/* Bouton « Isochrones » de la carte : contours dans tous les onglets, couches de l'onglet Accès quand il est ouvert */
+const isoK=k=>(T==='acc'?'iso_':'sup_')+k;
+function menuIso(){const M=$('#isoM'),f=document.activeElement?.dataset?.i,on=Object.keys(MODES).some(k=>vis[isoK(k)]);$('#isoB').classList.toggle('on',on);
+  M.innerHTML=Object.entries(MODES).map(([k,q])=>{const c=isoK(k),v=vis[c];return `<div class="lc"><label><input type="checkbox" data-i="${k}" ${v?'checked':''}>${ech('l',q[3])}<span>${q[0]}${T==='acc'?'':`<span id="lc-${c}"></span>`}</span></label><button type="button" class="inf" aria-label="Source des données : ${q[0]}" data-src="${E(C[c][7])}">i</button></div>${v?`<div class="leg">${C[c][5]()}</div>`:''}`}).join('')+(on?'<div class="act"><button data-a="cadre">Cadrer la carte</button></div>':'');
+  if(f)M.querySelector(`[data-i=${f}]`)?.focus()}
+const panCouches=()=>{const L_=Object.entries(C).filter(([,c])=>c[0]===T||c[0]==='cat');return L_.length?`<details class="couches" ${innerWidth>760?'open':''}><summary>Couches de la carte</summary>${L_.map(([k,c])=>{const leg=vis[k]?typeof c[5]==='function'?c[5]():c[5]:'';return `<div class="lc"><label><input type="checkbox" data-c="${k}" ${vis[k]?'checked':''}>${c[6]||ech('s',c[2])}<span>${E(c[1])}<span id="lc-${k}"></span></span></label>${c[7]?`<button type="button" class="inf" aria-label="Source des données : ${E(c[1])}" data-src="${E(c[7])}">i</button>`:''}</div>${leg?`<div class="leg">${leg}</div>`:''}${k==='pop'?`<label for="ind" style="padding-left:25px">Indicateur <select id="ind">${Object.entries(IND).map(([i,[l]])=>`<option value="${i}" ${i===indic?'selected':''}>${l}</option>`).join('')}</select></label>${data.pop?.fc?`<div class="leg">${(s=>`<p>${IND[indic][0]}, cinq classes d’effectifs égaux</p>`+lgn(RAMP.map((c,i)=>[ech('s',c),i===0?'moins de '+nb(s[0]):i===4?nb(s[3])+' et plus':`${nb(s[i-1])} à ${nb(s[i])}`]),1))(seuils(data.pop.fc))}</div>`:''}`:''}`}).join('')}</details>`:''};
 
 /* Chargement par thème, une seule fois par site */
 const FN={urba:async()=>{const ic=S.info?.adresse?.citycode||'44109',[u,b,perm,ocs,dv]=await Promise.all([urbanisme(S),bati(S.p,S.R),safe(permisPres(S.p,S.R,ic)),safe(occupation(S.p,S.R)),charge('nm')]);return {u,b,perm,ocs,dv}},risq:async()=>{const [a,dv]=await Promise.all([risques(S.p,S.R),charge('nm')]);return {...a,dv}},bio:()=>biodiversite(S.p,S.R),ener:async()=>{const [e,c]=await Promise.all([energie(S.p),charge('clim')]);return {...e,c}},clim:()=>climat(S.p),trans:()=>transports(S.p,S.R),pop:()=>population(S.p,S.R,S.info?.adresse?.citycode||'44109'),serv:async()=>{const [a,dv]=await Promise.all([services(S.p,S.R),charge('nm')]);return {...a,dv}},nm:()=>nmDivers(S.p,S.R),acc:()=>acces(S.p,temps,tempsTC)};
@@ -1493,7 +1500,7 @@ V.acc=d=>{let h=`<h2>Jusqu’où aller depuis le site ?</h2><p style="font-weigh
   for(const k in MODES){const q=MODES[k],x=d[k];h+=`<h3 style="color:${q[3]}">${q[0]}</h3>`;if(!ok(x)){h+=errB('Isochrone '+q[0].toLowerCase(),x);continue}
     const mx=Math.max(1,...Object.values(x.hab?.v||{}));h+=ok(x.hab)?`<div style="--t:${q[3]}">${x.temps.map(t=>`<div class="bar" style="grid-template-columns:62px minmax(0,1fr) 108px"><span>${t} min</span><div><s style="width:${x.hab.v[t]/mx*100}%"></s></div><b>${nb(Math.round(x.hab.v[t]/10)*10)} hab.</b></div>`).join('')}</div>`:errB('Population atteinte',x.hab);
     h+=`<div class="scroll"><table><thead><tr><th>Durée</th><th>Surface</th><th>Écoles, collèges, lycées</th><th>Sport</th><th>Culture</th><th>Parcs</th></tr></thead><tbody>${x.temps.map(t=>{const e=ok(x.eq)?x.eq[t]:null;return `<tr><td>${t} min</td><td>${nb(x.km2[t],x.km2[t]<10?1:0)} km²</td>${['ecole','sport','cult','parc'].map(c=>`<td>${e?nb(e[c]):'–'}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>${ok(x.eq)?'':errB('Équipements',x.eq)}`+(k==='tc'?`<p class="note">${new Date>new Date(TC.fin+'T23:59')?`Horaires périmés depuis le ${TC.fin.split('-').reverse().join('/')}. `:''}Durée porte à porte médiane pour un départ entre 8 h et 9 h un mardi de période scolaire : marche, attente, trajet et correspondances. Tram, bus, busway et Navibus Naolib seulement, sans les TER ni les cars Aléop. Marche à 5 km/h ; la Loire, l’Erdre et la Sèvre se franchissent aux ponts.</p>`:'')+src(`${E(x.par)}${k==='tc'?` du ${TC.jour.split('-').reverse().join('/')}, BD TOPO`:''}, INSEE (carreaux de ${x.hab?.maille||'200 m'}), Nantes Métropole`)}
-  return h+'<p class="note">Pour garder les isochrones sur la carte dans un autre onglet, y ouvrir « Superposer les isochrones ».</p><p class="note">Voiture : temps théoriques sans embouteillage ni recherche de stationnement. Vélo : allure de vélo classique, relief compris. Les équipements comptés se limitent aux 24 communes de Nantes Métropole.</p>'};
+  return h+'<p class="note">Pour garder les isochrones sur la carte dans un autre onglet, utiliser le bouton « Isochrones » de la carte.</p><p class="note">Voiture : temps théoriques sans embouteillage ni recherche de stationnement. Vélo : allure de vélo classique, relief compris. Les équipements comptés se limitent aux 24 communes de Nantes Métropole.</p>'};
 const cadrer=()=>{let b;for(const k of Object.keys(MODES).flatMap(k=>['iso_'+k,'sup_'+k])){const l=lay[k];if(l&&map.hasLayer(l))b=b?b.extend(l.getBounds()):L.latLngBounds(l.getBounds())}if(b)map.fitBounds(b,{padding:[20,20]})};
 
 /* Catalogue : toutes les couches du Géoportail et des portails de Nantes Métropole et de la Région */
@@ -1576,17 +1583,20 @@ const telecharge=(o,n)=>{const a=document.createElement('a');a.href=URL.createOb
 {const B=$('#bulle');let fixe=null;
   const montre=b=>{B.innerHTML='<b>Source</b><br>'+E(b.dataset.src);B.hidden=false;const r=b.getBoundingClientRect(),w=B.offsetWidth,h=B.offsetHeight;B.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';B.style.top=(r.top-h-6>8?r.top-h-6:r.bottom+6)+'px';b.setAttribute('aria-describedby','bulle')};
   const cache=()=>{B.hidden=true;fixe?.setAttribute('aria-expanded','false');fixe=null},cible=e=>e.target.closest?.('.inf');
-  $('#pan').addEventListener('mouseover',e=>{const b=cible(e);if(b)montre(b)});
-  $('#pan').addEventListener('mouseout',e=>{if(cible(e)&&!fixe)cache()});
-  $('#pan').addEventListener('focusin',e=>{const b=cible(e);if(b)montre(b)});
-  $('#pan').addEventListener('focusout',e=>{if(cible(e))cache()});
+  for(const z of ['#pan','#isoM'])$(z).addEventListener('mouseover',e=>{const b=cible(e);if(b)montre(b)});
+  for(const z of ['#pan','#isoM'])$(z).addEventListener('mouseout',e=>{if(cible(e)&&!fixe)cache()});
+  for(const z of ['#pan','#isoM'])$(z).addEventListener('focusin',e=>{const b=cible(e);if(b)montre(b)});
+  for(const z of ['#pan','#isoM'])$(z).addEventListener('focusout',e=>{if(cible(e))cache()});
   document.addEventListener('click',e=>{const b=cible(e);if(!b){if(fixe)cache();return}e.preventDefault();if(fixe===b)cache();else{fixe=b;b.setAttribute('aria-expanded','true');montre(b)}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')cache()});$('#pan').addEventListener('scroll',cache,{passive:true});addEventListener('scroll',cache,{passive:true})}
 /* Légende officielle qui ne se charge pas : le dire */
 $('#pan').addEventListener('error',e=>{if(e.target.matches?.('.leg img'))e.target.replaceWith('Légende officielle momentanément indisponible.')},true);
 $('#pan').addEventListener('change',e=>{const t=e.target;if(t.dataset.c){vis[t.dataset.c]=t.checked;const y=$('#pan').scrollTop;rendre();$('#pan').scrollTop=y;couchesMaj()}
   if(t.id==='ind'){indic=t.value;if(lay.pop){map.removeLayer(lay.pop);delete lay.pop}rendre();couchesMaj()}});
-$('#pan').addEventListener('toggle',e=>{if(e.target.id==='g-sup'&&e.target.isConnected)supOuvert=e.target.open},true);
+$('#isoB').onclick=()=>{const M=$('#isoM');M.hidden=!M.hidden;$('#isoB').setAttribute('aria-expanded',!M.hidden)};
+$('#isoZ').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#isoM').hidden=true;$('#isoB').setAttribute('aria-expanded',false);$('#isoB').focus()}});
+$('#isoM').addEventListener('change',e=>{const k=e.target.dataset.i;if(!k)return;vis[isoK(k)]=e.target.checked;if(T==='acc'){const y=$('#pan').scrollTop;rendre();$('#pan').scrollTop=y}couchesMaj()});
+$('#isoM').addEventListener('click',e=>{if(e.target.dataset.a==='cadre')cadrer()});
 $('#pan').addEventListener('input',e=>{const t=e.target;if(t.id==='qc'){qc=t.value;$('#rc').innerHTML=resCat();return}if(t.dataset.h){const k=t.dataset.h;H[k]=k==='orient'?t.value:Math.max(0,+t.value||0);if(k==='esp'||k==='cop')H[k]=Math.max(k==='cop'?1.5:3,H[k]);mem.s('hyp',H);if(data.ener)$('#res').innerHTML=resEner(data.ener)}
   if(t.id==='notes')mem.s('n-'+cle(),t.value)});
 $('#pan').addEventListener('click',e=>{const g=e.target.dataset.go,a=e.target.dataset.a;if(e.target.dataset.add)basculeCat(+e.target.dataset.add);if(g){e.preventDefault();onglet(g)}
