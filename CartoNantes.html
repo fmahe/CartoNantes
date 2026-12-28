@@ -1559,8 +1559,10 @@ async function interroger(ll){const p=[ll.lng,ll.lat],pop=L.popup({maxWidth:320}
     o.push(`<b>${E(C[k][1])}</b>`+(r.err?'source indisponible':f?Object.entries(f).filter(([q,v])=>IK.test(q)&&v).map(([,v])=>E(v)).join('<br>')||'concerné':'non concerné'))}));
   pop.setContent(o.join('<hr style="border:0;border-top:1px solid #ddd">')||'Aucune information ici.')}
 let mode='site';
+/* Le tracé du site est au-dessus des couches. En mode « Choisir le site » il laisse passer les clics, pour ouvrir la bulle des objets ; dans les autres modes, le clic va toujours à la carte. */
+const clics=()=>{map.getPane('sit').style.pointerEvents=mode==='site'?'none':''};clics();
 map.on('click',e=>{const p=[+e.latlng.lng.toFixed(6),+e.latlng.lat.toFixed(6)];mode==='site'?choisir(p):mode==='plus'?ajouter(p):interroger(e.latlng)});
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;clics();document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{for(const k in fonds)k===b.dataset.f?fonds[k].addTo(map):map.removeLayer(fonds[k]);document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('#op').oninput=e=>{op=e.target.value/100;for(const k in lay)if(map.hasLayer(lay[k]))opac(lay[k])};
 $('#nav').onclick=e=>{const t=e.target.dataset.t;if(t)onglet(t)};
