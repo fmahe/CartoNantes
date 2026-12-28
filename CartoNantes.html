@@ -668,7 +668,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
 :root{--ink:#17202b;--mut:#5b6673;--line:#dfe3e6;--bg:#fff;--soft:#f3f5f5;--site:#e0301e;--loire:#14588c;--t:var(--loire)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{font:15px/1.5 "Instrument Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) 500px;overflow:hidden}
+body{font:15px/1.5 "Instrument Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) 500px;grid-template-rows:100vh;overflow:hidden}
+/* Places fixes : une extension du navigateur peut insérer un élément dans la page */
+#carte{grid-area:1/1}body>aside{grid-area:1/2}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #f2a900;outline-offset:1px}
