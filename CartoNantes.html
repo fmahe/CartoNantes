@@ -758,7 +758,7 @@ svg text{font:13px "Instrument Sans",sans-serif;fill:var(--ink)}
 </div></main>
 <aside>
 <header><h1>Atlas de site</h1><p id="adr">Recherche du site…</p>
-<div class="rech"><input id="q" type="search" placeholder="Adresse à Nantes et alentours" aria-label="Rechercher une adresse" autocomplete="off"><input id="ray" type="text" role="spinbutton" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Rayon d’étude" aria-valuemin="10" aria-valuemax="5000" title="Rayon d’étude, de 10 m à 5 km. Écrire 350, 350 m ou 1,2 km. Molette ou flèches pour ajuster, Maj pour avancer mètre par mètre, Page haut et Page bas pour les grands pas."><div id="sug"></div></div><p id="rayM" role="status" hidden></p></header>
+<div class="rech"><input id="q" type="search" placeholder="Adresse à Nantes et alentours" aria-label="Rechercher une adresse" autocomplete="off"><input id="ray" type="text" role="spinbutton" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Rayon d’étude" aria-valuemin="10" aria-valuemax="10000" title="Rayon d’étude, de 10 m à 10 km. Écrire 350, 350 m ou 1,2 km. Molette ou flèches pour ajuster, Maj pour avancer mètre par mètre, Page haut et Page bas pour les grands pas."><div id="sug"></div></div><p id="rayM" role="status" hidden></p></header>
 <nav role="tablist" id="nav"></nav><div id="pan" role="tabpanel" aria-live="polite"></div></aside>
 <div id="bulle" role="tooltip" hidden></div><div class="imp" id="imp"></div>
 <script>/* @preserve
@@ -948,7 +948,7 @@ const refCom={};
 async function population(p,R,insee){
   const T='INSEE.FILOSOFI.INDICATORS:carreaux_200m';
   const ref=refCom[insee]||=safe(get(`${IGN}wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&OUTPUTFORMAT=application/json&COUNT=5000&TYPENAMES=${T}&PROPERTYNAME=${KF}&CQL_FILTER=`+enc(`depcom='${insee}'`)).then(j=>profil(j.features.map(f=>f.properties))));
-  const [c,r]=await Promise.all([safe(wfs(T,'geom',p,Math.max(R,1200),{count:5000})),ref]);
+  const [c,r]=await Promise.all([safe(wfs(T,'geom',p,Math.max(R,1200),{count:5000}).then(j=>{if(+j.numberMatched>j.features.length)throw new Error('trop de carreaux dans ce rayon');return j})),ref]);
   if(!ok(r))delete refCom[insee];
   if(!ok(c))return {err:c.err,ref:r};
   const dans=c.features.filter(f=>dist(p,centre(f.geometry))<=R||inGeom(p,f.geometry));
@@ -1176,7 +1176,9 @@ const SIG='https://datacarto.sigloire.fr/wms',GP=IGN+'wms-v/ows',DR={a:'DREAL Pa
 map.createPane('sit').style.zIndex=450;Object.assign(map.createPane('iso').style,{zIndex:440,pointerEvents:'none'});map.createPane('fond').style.zIndex=150;
 const fonds={plan:wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','normal',{n:19,o:{pane:'fond'}}),photo:wmts('ORTHOIMAGERY.ORTHOPHOTOS','normal',{f:'image/jpeg',n:19,o:{pane:'fond'}}),a50:wmts('ORTHOIMAGERY.ORTHOPHOTOS.1950-1965','BDORTHOHISTORIQUE',{n:18,o:{pane:'fond'}}),c50:wmts('GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN50.1950','SCAN50_1950',{f:'image/jpeg',n:15,o:{pane:'fond'}}),em:wmts('GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40','normal',{f:'image/jpeg',n:15,o:{pane:'fond'}})};fonds.plan.addTo(map);
 const pts=(a,c,pop,r=5)=>L.layerGroup(a.map(x=>L.circleMarker([x.p[1],x.p[0]],{radius:r,color:'#fff',weight:1.2,fillColor:typeof c==='function'?c(x):c,fillOpacity:.95}).bindPopup(()=>pop(x))));
-const odsPts=(ds,sel,c,pop,r)=>async()=>{const j=await get(`${NM}${ds}/exports/json?limit=30000&select=${enc(sel)}&where=`+enc(near('geo_point_2d',S.p,Math.max(S.R,500))));return pts(j.filter(x=>x.geo_point_2d).map(x=>({...x,p:[x.geo_point_2d.lon,x.geo_point_2d.lat]})),c,pop,r)};
+/* Au-delà de PMAX points, la carte ralentit trop : on garde les plus proches du site et on le dit */
+const PMAX=30000;
+const odsPts=(ds,sel,c,pop,r)=>async()=>{const j=await get(`${NM}${ds}/exports/json?limit=${PMAX}&select=${enc(sel)}&order_by=${enc(`distance(geo_point_2d,geom'POINT(${S.p[0]} ${S.p[1]})')`)}&where=`+enc(near('geo_point_2d',S.p,Math.max(S.R,500))));const l=pts(j.filter(x=>x.geo_point_2d).map(x=>({...x,p:[x.geo_point_2d.lon,x.geo_point_2d.lat]})),c,pop,r);if(j.length>=PMAX)l.note=` (les ${nb(PMAX)} plus proches)`;return l};
 const geo=(fc,style,pop)=>L.geoJSON(fc,{style,onEachFeature:(f,l)=>pop&&l.bindPopup(()=>pop(f))});
 /* Couche générique Nantes Métropole : charge les objets autour du site */
 const champs=(q,k)=>{const a=(k?.length?k:Object.keys(q)).filter(x=>q[x]!=null&&q[x]!==''&&typeof q[x]!=='object').slice(0,14);return k?.length?`<b>${E(q[a[0]]??'')}</b>`+a.slice(1).map(x=>E(q[x])).join('<br>'):a.map(x=>`<span style="color:#5b6673">${E(x.replace(/_/g,' '))} :</span> ${E(String(q[x]).slice(0,200))}`).join('<br>')};
@@ -1185,8 +1187,21 @@ const nmL=(id,g,col,k,m)=>async()=>colGeo(await nmGeo(id,g,S.p,m||Math.max(S.R,1
 const popPermis=x=>`<b>${E(x.type_dossier||'Dossier')} ${E(x.numero_de_dossier)}</b>${E(x.adresse_du_terrain)}<br>${E(String(x.details_du_projet||'').replace(/<[^>]+>/g,' ').slice(0,350))}${x.surface_de_plancher?`<br>Surface de plancher : ${nb(x.surface_de_plancher)} m²`:''}<br>Déposé le ${E(String(x.date_de_depot).split('-').reverse().join('/'))}<br>${E(x.etat_dossier)}`;
 const HC=h=>h>=28?'#5b0f3b':h>=19?'#a3285a':h>=13?'#dd5a55':h>=7?'#f5a262':'#fbe0a5';
 const IND={snv:['Niveau de vie moyen (€/an)',f=>f.ind_snv_div_ind],dens:['Densité (hab./km²)',f=>f.ind*25],pauv:['Ménages pauvres (%)',f=>f.men_pauv_div_men],seul:['Personnes seules (% ménages)',f=>f.men_1ind_div_men],mono:['Familles monoparentales (% ménages)',f=>f.men_fmp_div_men],jeun:['Moins de 18 ans (%)',f=>f.part_ind_0_17_div_ind],vieux:['65 ans et plus (%)',f=>f.part_ind_65p_div_ind],prop:['Propriétaires (%)',f=>f.men_prop_div_men],soc:['Logements sociaux (%)',f=>f.part_log_soc_div_men]};
-let indic='snv';const RAMP=['#eef3f8','#bcd3e6','#7aa9cd','#357ab0','#0b3f70'];
-function seuils(fc){const v=fc.features.map(f=>IND[indic][1](f.properties)).sort((a,b)=>a-b);return [.2,.4,.6,.8].map(q=>v[Math.floor(q*v.length)])}
+let indic='snv';
+/* Une teinte par indicateur, du clair au foncé, avec les mêmes écarts de clarté pour tous */
+const RAMPES={snv:['#e0f5e6','#9edbb2','#47b777','#05844b','#014d29'],
+  dens:['#edeff1','#c6cbd1','#979fa9','#677079','#3b4046'],
+  pauv:['#fee9e6','#fdb6ad','#e8796e','#b6433c','#6d241f'],
+  seul:['#ffeadb','#f5bd94','#de8639','#a45803','#613100'],
+  mono:['#ffe7f0','#f7b4d0','#df77a7','#ac4278','#672345'],
+  jeun:['#e3f0fe','#a3cffe','#53a3f2','#0871c1','#004174'],
+  vieux:['#f1ebfe','#d3befa','#ac89e8','#7d56b8','#49306e'],
+  prop:['#f1f0d9','#d2ce8d','#aca220','#797202','#464100'],
+  soc:['#d8f5f8','#84dbe5','#0db3c1','#017e88','#00494f']};
+/* Quand un carreau sur cinq ou plus vaut 0 (logements sociaux), 0 forme sa propre classe */
+const rampe=n=>Array.from({length:n},(_,i)=>RAMPES[indic][n<2?2:Math.round(i*4/(n-1))]);
+function seuils(fc){const v=fc.features.map(f=>IND[indic][1](f.properties)).sort((a,b)=>a-b);const z=v.filter(x=>!x).length,q=(w,k)=>k.map(q=>Math.round(w[Math.floor(q*w.length)]));
+  const t=z>=v.length/5?[1e-9,...(z<v.length?q(v.filter(x=>x>0),[.25,.5,.75]):[])]:q(v,[.2,.4,.6,.8]);return [...new Set(t)].filter(x=>x>v[0]&&x>0)}
 /* [thème, titre, couleur de repère, fabrique, visible d'office, légende] */
 const SDC={magistral:'#4a148c',structurant:'#7b1fa2',secondaire:'#c158dc',maillage:'#1e88e5',liaison:'#00897b'};
 const C={
@@ -1228,7 +1243,7 @@ const C={
  park:['ener','Parkings de plus de 500 m² (ombrières)','#c50',()=>wmts('POTENTIEL.SOLAIRE.PARKING500','POTENTIEL.SOLAIRE.PARKING500',{n:18}),1],
  eol:['ener','Éolien terrestre : enjeux réglementaires','#a33',()=>wmts('POTENTIEL.EOLIEN.REGLEMENTAIRE','POTENTIEL.EOLIEN.REGLE'),0,`<img alt="Légende éolien" loading="lazy" src="${li('ENR/POTENTIEL.EOLIEN.REGLE-legend.png')}">`],
  geol:['ener','Carte géologique au 1/50 000','#c9a',()=>wmts('BRGM_SCAN_D_GEOL50','normal',{f:'image/jpeg',n:15})],
- pop:['pop','Carreaux INSEE de 200 m','#357ab0',async()=>{const d=await charge('pop');if(!d.fc)throw 0;const s=seuils(d.fc),f=IND[indic][1];return geo(d.fc,x=>({color:'#fff',weight:1,fillOpacity:.85,fillColor:RAMP[s.filter(q=>f(x.properties)>=q).length]}),x=>{const q=x.properties;return `<b>${nb(q.ind)} habitants, ${nb(q.men)} ménages</b>${Object.values(IND).map(([l,g])=>E(l)+' : '+nb(g(q))).join('<br>')}${q.i_car_est==1?'<br><i>Valeurs estimées par l’INSEE</i>':''}`})},1],
+ pop:['pop','Carreaux INSEE de 200 m','#357ab0',async()=>{const d=await charge('pop');if(!d.fc)throw 0;const s=seuils(d.fc),f=IND[indic][1],coul=rampe(s.length+1);return geo(d.fc,x=>({color:'#fff',weight:S.R>3000?.4:1,fillOpacity:.85,fillColor:coul[s.filter(q=>f(x.properties)>=q).length]}),x=>{const q=x.properties;return `<b>${nb(q.ind)} habitants, ${nb(q.men)} ménages</b>${Object.values(IND).map(([l,g])=>E(l)+' : '+nb(g(q))).join('<br>')}${q.i_car_est==1?'<br><i>Valeurs estimées par l’INSEE</i>':''}`})},1],
 };
 const puce=i=>{const l=TC.lignes[i];return `<span style="display:inline-block;min-width:26px;text-align:center;padding:0 5px;border-radius:3px;font-weight:700;font-size:13px;background:#${l[3]};color:#${l[4]}">${E(l[0])}</span>`},casse=t=>{t=String(t||'').toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1)};
 const tracL=l=>L.featureGroup(l[5].map(g=>L.polyline(g.map(c=>[c[1],c[0]]),{color:'#'+l[3],weight:l[2]===0?5:3.5,opacity:.85}))).bindPopup(()=>`<b>Ligne ${E(l[0])}</b>${E(l[1])}`);
@@ -1314,7 +1329,7 @@ const LS={
  eol:[ech('s','#ffffff','#cc80ff','#800080'),C.eol[5],'IGN et Cerema, portail cartographique des énergies renouvelables, potentiel éolien réglementaire.'],
  geol:[ech('m','#b57b56'),'<p>Carte papier numérisée : chaque couleur et chaque sigle (Fy, Fz…) désigne une formation. La signification est dans la notice de la feuille, sur <a href="https://infoterre.brgm.fr/" target="_blank" rel="noopener">InfoTerre</a>.</p>','BRGM, carte géologique imprimée au 1/50 000 (BD Scan-Géol-50), diffusée par l’IGN.'],
  rc:[ech('l','#e65100','#1565c0'),lgn([[ech('l','#e65100'),'réseau en service'],[ech('d','#1565c0'),'réseau en construction']]),'France Chaleur Urbaine (ministère de la Transition énergétique), tracés transmis par les gestionnaires.'],
- pop:[ech('s',...RAMP.slice(1)),'','INSEE, Filosofi, données carroyées à 200 m, diffusées par l’IGN.'],
+ pop:[ech('s',...RAMPES.snv.slice(1)),'','INSEE, Filosofi, données carroyées à 200 m, diffusées par l’IGN.'],
  ...Object.fromEntries(Object.entries(FAM).map(([f,[,c]])=>['f_'+f,[ech('p',c),'',f==='pub'?`Nantes Métropole, équipements publics, ${NMD}. Bureaux de poste : OpenStreetMap.`:`OpenStreetMap, contributeurs du projet (licence ODbL)${f==='sante'?', et équipements publics de Nantes Métropole':''}. Si le service est saturé : base Sirene de l’INSEE.`]])),
  tram:[ech('l',...TC.lignes.filter(l=>l[2]===0).map(l=>'#'+l[3])),lignesTC(l=>l[2]===0)(TC.lignes),`Naolib, horaires et tracés officiels (GTFS), valables jusqu’au ${TC.fin.split('-').reverse().join('/')}, ${NMD}.`],
  bus:[ech('l','#ef6c00','#1565c0'),()=>{const L_=data.trans?.li.map(x=>TC.lignes[x.i]).filter(l=>l[2]!==0);return !L_?'':L_.length?lignesTC(()=>1)(L_)+'<p>Lignes qui s’arrêtent dans le rayon d’étude, aux couleurs officielles.</p>':'Aucune ligne ne s’arrête dans le rayon d’étude.'},`Naolib, horaires et tracés officiels (GTFS), valables jusqu’au ${TC.fin.split('-').reverse().join('/')}, ${NMD}.`],
@@ -1342,7 +1357,7 @@ const enCours=new Set;let lent=0;
 setInterval(()=>{const q=[...enCours].some(visible)||Object.values(lay).some(l=>l.isLoading?.()&&map.hasLayer(l));lent=q?lent+1:0;$('#att').hidden=lent<2},350);
 async function montrer(k){
   if(!lay[k]){const g=gen,msg=$('#lc-'+k);if(msg)msg.textContent=' (chargement…)';enCours.add(k);
-    try{const l=await C[k][3]();if(g!==gen&&VEC.includes(k))return;lay[k]||=l;/* deux appels simultanés : une seule couche */if(msg)msg.textContent=''}catch{if(msg)msg.textContent=' (indisponible)';return}finally{enCours.delete(k)}}
+    try{const l=await C[k][3]();if(g!==gen&&VEC.includes(k))return;lay[k]||=l;/* deux appels simultanés : une seule couche */if(msg)msg.textContent=lay[k].note||''}catch{if(msg)msg.textContent=' (indisponible)';return}finally{enCours.delete(k)}}
   if(visible(k)&&!map.hasLayer(lay[k])){opac(lay[k]);lay[k].addTo(map);for(const q of ['velo','auto','tc']){const l=lay['iso_'+q];if(k.startsWith('iso_')&&l&&map.hasLayer(l))l.bringToBack()}}}
 const visible=k=>vis[k]&&(C[k][0]===T||C[k][0]==='cat'||C[k][0]==='sup'&&T!=='acc'),supActif=()=>Object.keys(MODES).some(k=>vis['sup_'+k]);
 function couchesMaj(){menuIso();for(const k in C){const on=visible(k);if(on)montrer(k);else if(lay[k])map.removeLayer(lay[k])}}
@@ -1351,7 +1366,7 @@ const isoK=k=>(T==='acc'?'iso_':'sup_')+k;
 function menuIso(){const M=$('#isoM'),f=document.activeElement?.dataset?.i,on=Object.keys(MODES).some(k=>vis[isoK(k)]);$('#isoB').classList.toggle('on',on);
   M.innerHTML=Object.entries(MODES).map(([k,q])=>{const c=isoK(k),v=vis[c];return `<div class="lc"><label><input type="checkbox" data-i="${k}" ${v?'checked':''}>${ech('l',q[3])}<span>${q[0]}${T==='acc'?'':`<span id="lc-${c}"></span>`}</span></label><button type="button" class="inf" aria-label="Source des données : ${q[0]}" data-src="${E(C[c][7])}">i</button></div>${v?`<div class="leg">${C[c][5]()}</div>`:''}`}).join('')+(on?'<div class="act"><button data-a="cadre">Cadrer la carte</button></div>':'');
   if(f)M.querySelector(`[data-i=${f}]`)?.focus()}
-const panCouches=()=>{const L_=Object.entries(C).filter(([,c])=>c[0]===T||c[0]==='cat');return L_.length?`<details class="couches" ${innerWidth>760?'open':''}><summary>Couches de la carte</summary>${L_.map(([k,c])=>{const leg=vis[k]?typeof c[5]==='function'?c[5]():c[5]:'';return `<div class="lc"><label><input type="checkbox" data-c="${k}" ${vis[k]?'checked':''}>${c[6]||ech('s',c[2])}<span>${E(c[1])}<span id="lc-${k}"></span></span></label>${c[7]?`<button type="button" class="inf" aria-label="Source des données : ${E(c[1])}" data-src="${E(c[7])}">i</button>`:''}</div>${leg?`<div class="leg">${leg}</div>`:''}${k==='pop'?`<label for="ind" style="padding-left:25px">Indicateur <select id="ind">${Object.entries(IND).map(([i,[l]])=>`<option value="${i}" ${i===indic?'selected':''}>${l}</option>`).join('')}</select></label>${data.pop?.fc?`<div class="leg">${(s=>`<p>${IND[indic][0]}, cinq classes d’effectifs égaux</p>`+lgn(RAMP.map((c,i)=>[ech('s',c),i===0?'moins de '+nb(s[0]):i===4?nb(s[3])+' et plus':`${nb(s[i-1])} à ${nb(s[i])}`]),1))(seuils(data.pop.fc))}</div>`:''}`:''}`}).join('')}</details>`:''};
+const panCouches=()=>{const L_=Object.entries(C).filter(([,c])=>c[0]===T||c[0]==='cat');return L_.length?`<details class="couches" ${innerWidth>760?'open':''}><summary>Couches de la carte</summary>${L_.map(([k,c])=>{const leg=vis[k]?typeof c[5]==='function'?c[5]():c[5]:'';return `<div class="lc"><label><input type="checkbox" data-c="${k}" ${vis[k]?'checked':''}>${k==='pop'?ech('s',...RAMPES[indic].slice(1)):c[6]||ech('s',c[2])}<span>${E(c[1])}<span id="lc-${k}">${lay[k]?.note||''}</span></span></label>${c[7]?`<button type="button" class="inf" aria-label="Source des données : ${E(c[1])}" data-src="${E(c[7])}">i</button>`:''}</div>${leg?`<div class="leg">${leg}</div>`:''}${k==='pop'?`<label for="ind" style="padding-left:25px">Indicateur <select id="ind">${Object.entries(IND).map(([i,[l]])=>`<option value="${i}" ${i===indic?'selected':''}>${l}</option>`).join('')}</select></label>${data.pop?.fc?`<div class="leg">${(s=>`<p>${IND[indic][0]}, ${s[0]<1?'carreaux à 0 à part, les autres en classes d’effectifs égaux':'classes d’effectifs égaux'}</p>`+lgn(rampe(s.length+1).map((c,i)=>[ech('s',c),!s.length?'valeur unique':i===0?s[0]<1?'0':'moins de '+nb(s[0]):i===s.length?nb(s[i-1])+' et plus':s[i-1]<1?'plus de 0 et moins de '+nb(s[i]):`${nb(s[i-1])} à ${nb(s[i])}`]),1))(seuils(data.pop.fc))}</div>`:''}`:''}`}).join('')}</details>`:''};
 
 /* Chargement par thème, une seule fois par site */
 const FN={urba:async()=>{const ic=S.info?.adresse?.citycode||'44109',[u,b,perm,ocs,dv]=await Promise.all([urbanisme(S),bati(S.p,S.R),safe(permisPres(S.p,S.R,ic)),safe(occupation(S.p,S.R)),charge('nm')]);return {u,b,perm,ocs,dv}},risq:async()=>{const [a,dv]=await Promise.all([risques(S.p,S.R),charge('nm')]);return {...a,dv}},bio:()=>biodiversite(S.p,S.R),ener:async()=>{const [e,c]=await Promise.all([energie(S.p),charge('clim')]);return {...e,c}},clim:()=>climat(S.p),trans:()=>transports(S.p,S.R),pop:()=>population(S.p,S.R,S.info?.adresse?.citycode||'44109'),serv:async()=>{const [a,dv]=await Promise.all([services(S.p,S.R),charge('nm')]);return {...a,dv}},nm:()=>nmDivers(S.p,S.R),acc:()=>acces(S.p,temps,tempsTC)};
@@ -1529,7 +1544,7 @@ function resCat(){if(!cats)return '<p class="load">Chargement des catalogues…<
   return `<p class="src">${w.length?r.length+' résultat(s) sur ':''}${cats.length} couches</p><ul class="l">${r.slice(0,60).map(([c,i])=>`<li><span>${E(c.t)}<small style="display:block;color:var(--mut)">${E(c.src)}${c.n?`, ${nb(c.n)} objets`:''}${c.maj?`, mis à jour le ${E(c.maj.split('-').reverse().join('/'))}`:''}</small></span><span class="act"><button data-add="${i}">${C['x'+i]?'Retirer':'Ajouter'}</button></span></li>`).join('')}</ul>${r.length>60?'<p class="src">Précise la recherche pour voir la suite.</p>':''}`}
 async function chargeCat(){if(cats&&!cats.err)return;cats=null;try{cats=await catalogues()}catch(e){cats={err:e.message}}if(T==='cat')$('#rc').innerHTML=resCat()}
 function basculeCat(i){const k='x'+i,c=cats[i];if(C[k]){if(lay[k])map.removeLayer(lay[k]);delete lay[k];delete C[k];delete vis[k];const v=VEC.indexOf(k);if(v>=0)VEC.splice(v,1)}
-  else{const col=PAL[nPal++%PAL.length];C[k]=['cat',c.t,c.z?'#90a4ae':col,c.z?()=>wmts(c.id,c.s,{f:c.f,n:c.z}):async()=>colGeo(await get(`${c.base}/${c.id}/exports/geojson?limit=4000&where=`+enc(near(c.g,S.p,Math.max(S.R,1000))),'json',1,60000),col),0,c.lg&&!/LEGEND\.jpg/.test(c.lg)?`<img alt="Légende" loading="lazy" src="${url(c.lg)}">`:c.z?'':`Objets à moins de ${m(Math.max(S.R,1000))} du site`,c.z?ech('m','#90a4ae'):ech('p',col),c.src+(c.maj?', mis à jour le '+c.maj.split('-').reverse().join('/'):'')];vis[k]=true;if(!c.z)VEC.push(k)}
+  else{const col=PAL[nPal++%PAL.length];C[k]=['cat',c.t,c.z?'#90a4ae':col,c.z?()=>wmts(c.id,c.s,{f:c.f,n:c.z}):async()=>colGeo(await get(`${c.base}/${c.id}/exports/geojson?limit=20000&where=`+enc(near(c.g,S.p,Math.max(S.R,1000))),'json',1,60000),col),0,c.lg&&!/LEGEND\.jpg/.test(c.lg)?`<img alt="Légende" loading="lazy" src="${url(c.lg)}">`:c.z?'':`Objets à moins de ${m(Math.max(S.R,1000))} du site`,c.z?ech('m','#90a4ae'):ech('p',col),c.src+(c.maj?', mis à jour le '+c.maj.split('-').reverse().join('/'):'')];vis[k]=true;if(!c.z)VEC.push(k)}
   const y=$('#pan').scrollTop;rendre();$('#pan').scrollTop=y;couchesMaj()}
 
 /* Synthèse : règles explicites, au fur et à mesure de l'arrivée des données */
@@ -1594,7 +1609,7 @@ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{for(const k in f
 $('#op').oninput=e=>{op=e.target.value/100;for(const k in lay)if(map.hasLayer(lay[k]))opac(lay[k])};
 $('#nav').onclick=e=>{const t=e.target.dataset.t;if(t)onglet(t)};
 /* Rayon d'étude : saisie libre avec unité, molette et flèches. Le cercle suit aussitôt, l'analyse repart quand la valeur est stable. */
-const RMIN=10,RMAX=5000,UNITES=[[/^(m|m[eè]tres?|)$/,1],[/^(km|kms|kilom[eè]tres?)$/,1000],[/^(hm|hectom[eè]tres?)$/,100],[/^(dam|d[eé]cam[eè]tres?)$/,10],[/^(cm|centim[eè]tres?)$/,.01],[/^(ft|pieds?|')$/,.3048],[/^(yd|yards?)$/,.9144],[/^(mi|miles?)$/,1609.344]];
+const RMIN=10,RMAX=10000,UNITES=[[/^(m|m[eè]tres?|)$/,1],[/^(km|kms|kilom[eè]tres?)$/,1000],[/^(hm|hectom[eè]tres?)$/,100],[/^(dam|d[eé]cam[eè]tres?)$/,10],[/^(cm|centim[eè]tres?)$/,.01],[/^(ft|pieds?|')$/,.3048],[/^(yd|yards?)$/,.9144],[/^(mi|miles?)$/,1609.344]];
 function lireRayon(t){const x=String(t).toLowerCase().replace(/[\s\u00a0\u202f]+/g,'').match(/^(\d+(?:[.,]\d+)?|[.,]\d+)([a-zéè']*)$/);if(!x)return null;const u=UNITES.find(u=>u[0].test(x[2]));return u?Math.round(parseFloat(x[1].replace(',','.'))*u[1]):null}
 {const I=$('#ray');let rv=S.R,tr,tm2,cumul=0;
   const mot=t=>{$('#rayM').textContent=t;$('#rayM').hidden=!t;clearTimeout(tm2);if(t)tm2=setTimeout(()=>$('#rayM').hidden=true,5000)};
@@ -1603,7 +1618,7 @@ function lireRayon(t){const x=String(t).toLowerCase().replace(/[\s\u00a0\u202f]+
   const valide=()=>{clearTimeout(tr);if(rv===S.R)return;S.R=rv;const b=L.latLng(S.p[1],S.p[0]).toBounds(rv*2.1),v=map.getBounds(),h=v.getNorth()-v.getSouth();if(!v.contains(b)||(b.getNorth()-b.getSouth())<h*.2)map.fitBounds(b);relance(true)};
   const regle=v=>{affiche(borne(v));mot('');cercle?.setRadius(rv);clearTimeout(tr);tr=setTimeout(valide,650)};
   const saisi=()=>{const v=lireRayon(I.value);return v==null?rv:borne(v)};
-  const pas=v=>v<50?5:v<200?10:v<1000?50:v<2000?100:200,PALIERS=[10,50,100,200,300,500,750,1000,1500,2000,3000,4000,5000];
+  const pas=v=>v<50?5:v<200?10:v<1000?50:v<2000?100:v<5000?200:500,PALIERS=[10,50,100,200,300,500,750,1000,1500,2000,3000,4000,5000,7500,10000];
   const bouge=(sens,fin)=>{const v=saisi();if(fin)return regle(v+sens);const p=pas(sens>0?v:v-1);regle(sens>0?Math.floor(v/p+1)*p:Math.ceil(v/p-1)*p)};
   const lit=()=>{const v=lireRayon(I.value);if(v==null){I.setAttribute('aria-invalid',true);mot('Distance non reconnue. Exemples : 350, 350 m, 1,2 km.');return false}
     const w=borne(v);affiche(w);mot(w===v?'':`Le rayon va de ${fR(RMIN)} à ${fR(RMAX)}.`);cercle?.setRadius(w);valide();return true};
